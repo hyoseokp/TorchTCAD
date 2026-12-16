@@ -3,7 +3,7 @@
 import asyncio
 import json
 import os
-import sys
+import sysconfig
 from pathlib import Path
 
 import pytest
@@ -12,8 +12,12 @@ mcp = pytest.importorskip("mcp")
 
 
 async def _check():
-    cmd = Path(sys.executable).parent / ("torchtcad.exe" if os.name == "nt" else "torchtcad")
-    settings = mcp.StdioServerParameters(command=str(cmd), args=["mcp"], env={"NUMBA_NUM_THREADS": "2"})
+    cmd = Path(sysconfig.get_path("scripts")) / (
+        "torchtcad.exe" if os.name == "nt" else "torchtcad"
+    )
+    settings = mcp.StdioServerParameters(
+        command=str(cmd), args=["mcp"], env={"NUMBA_NUM_THREADS": "2"}
+    )
     async with mcp.stdio_client(settings) as (read, write):
         async with mcp.ClientSession(read, write) as session:
             await session.initialize()
@@ -32,7 +36,9 @@ async def _check():
 
             async def get(tool, **kwargs):
                 r = await session.call_tool(tool, kwargs)
-                doc = getattr(r, "structured_content", None) or getattr(r, "structuredContent", None)
+                doc = getattr(r, "structured_content", None) or getattr(
+                    r, "structuredContent", None
+                )
                 return doc or json.loads(r.content[0].text)
 
             assert "DC transistor I-V" in (await get("capabilities"))["supported"]
@@ -42,7 +48,9 @@ async def _check():
             assert r["ok"] and len(r["points"]) == len(r["ac"]) == 5
             assert (await get("check"))["ok"]
             result = await get("moscap")
-            assert len(result["points"]) == 33 and result["citation"] == await get("citation")
+            assert len(result["points"]) == 33 and result["citation"] == await get(
+                "citation"
+            )
 
 
 def test_roundtrip():
