@@ -5,6 +5,7 @@
 Use a new virtual environment. Install with pip or uv. This server runs locally over standard input and output. The server does not need tokens, network credentials or a listening port.
 
 ~~~console
+python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/install.txt
 python -m pip install "torchtcad[mcp]==0.2.0"
 torchtcad --version
 torchtcad capabilities
@@ -14,7 +15,9 @@ torchtcad cite --format bibtex
 
 ## MCP
 
-For an MCP client that accepts an mcpServers dictionary, copy the [example](../mcp.example.json) into the client's supported configuration. With uvx available the example resolves the exact published package on first run. For a preinstalled or offline environment point the command at the installed torchtcad executable, with the single argument mcp. No shell interpolation is required.
+For a client with uvx, [download the GitHub release configuration](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/mcp.github.json). It resolves Python 3.12 and the software directly from the tagged wheels. The SHA-256 digests for those wheels are pinned in the file. The first launch needs network access for dependencies. No API key is required.
+
+The [index-based example](../mcp.example.json) below requires the exact version to be available from the configured Python package index. For a preinstalled or offline environment point the command at the installed torchtcad executable, with the single argument mcp. No shell interpolation is required.
 
 ~~~json
 {

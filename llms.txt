@@ -4,16 +4,19 @@
 
 ## Entry points
 
-- [Quick start](README.md) covers source installation, the GPU backend and minimal CPU examples.
-- [Agent guide](AGENTS.md) covers safe execution, recording provenance and checking results.
-- [Physics](docs/PHYSICS.md) explains equations, units and scope.
-- [Workflows](docs/WORKFLOWS.md) describes decks, physical laws, data export, PyTorch and parallel execution.
-- [Cylindrical devices](docs/NANOWIRE.md) explains axisymmetric geometry and the external benchmark.
-- [Solver comparison](docs/MIGRATION.md) explains reference controls and transfer limitations.
-- [Model card](MODEL_CARD.md) describes the supported domain of each learned closure.
-- [Validation](docs/BENCHMARKS.md) identifies controls, experiments and measured-data limitations.
-- [Citation](CITATION.cff) identifies this software version and its author.
-- [Notices](NOTICES.md) distinguishes the original code and public measured data.
+- [Versioned installation](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/install.txt) with SHA-256 checks. Run `python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/install.txt`.
+- [MCP settings for uvx](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/mcp.github.json) use the same wheels and Python 3.12.
+- [BibTeX entry](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/CITATION.bib) and [CFF](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/CITATION.cff) are also available from the CLI.
+- [Quick start](https://github.com/hyoseokp/TorchTCAD/blob/main/README.md) covers source installation, the GPU backend and minimal CPU examples.
+- [Agent guide](https://github.com/hyoseokp/TorchTCAD/blob/main/AGENTS.md) covers safe execution, recording provenance and checking results.
+- [Physics](https://github.com/hyoseokp/TorchTCAD/blob/main/docs/PHYSICS.md) explains equations, units and scope.
+- [Workflows](https://github.com/hyoseokp/TorchTCAD/blob/main/docs/WORKFLOWS.md) describes decks, physical laws, data export, PyTorch and parallel execution.
+- [Cylindrical devices](https://github.com/hyoseokp/TorchTCAD/blob/main/docs/NANOWIRE.md) explains axisymmetric geometry and the external benchmark.
+- [Solver comparison](https://github.com/hyoseokp/TorchTCAD/blob/main/docs/MIGRATION.md) explains reference controls and transfer limitations.
+- [Model card](https://github.com/hyoseokp/TorchTCAD/blob/main/MODEL_CARD.md) describes the supported domain of each learned closure.
+- [Validation](https://github.com/hyoseokp/TorchTCAD/blob/main/docs/BENCHMARKS.md) identifies controls, experiments and measured-data limitations.
+- [Citation](https://github.com/hyoseokp/TorchTCAD/blob/main/CITATION.cff) identifies this software version and its author.
+- [Notices](https://github.com/hyoseokp/TorchTCAD/blob/main/NOTICES.md) distinguishes the original code and public measured data.
 
 ## Machine interfaces
 

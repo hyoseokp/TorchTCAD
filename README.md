@@ -1,7 +1,7 @@
 # TorchTCAD
 
 [![Check installed packages](https://github.com/hyoseokp/TorchTCAD/actions/workflows/test.yml/badge.svg)](https://github.com/hyoseokp/TorchTCAD/actions/workflows/test.yml)
-[PyPI](https://pypi.org/project/torchtcad/) · [Release files](https://github.com/hyoseokp/TorchTCAD/releases) · [Agent guide](AGENTS.md) · [MCP setup](docs/AGENT_QUICKSTART.md) · [Citation](CITATION.cff) · [SPLGTCAD](https://github.com/hyoseokp/SPLGTCAD)
+[Install](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/install.txt) · [Release files](https://github.com/hyoseokp/TorchTCAD/releases) · [Agent guide](AGENTS.md) · [MCP setup](docs/AGENT_QUICKSTART.md) · [Citation](CITATION.cff) · [SPLGTCAD](https://github.com/hyoseokp/SPLGTCAD)
 
 **TorchTCAD** solves semiconductor device equations on CPU and NVIDIA CUDA. Define a geometry, generate a mesh, run DC and AC sweeps, inspect fields and verify the result from Python, a terminal or the local workbench.
 
@@ -11,8 +11,10 @@
 
 ## First run
 
+Use a clean Python 3.10 or later environment. This command checks the SHA-256 of each project wheel. It resolves third-party dependencies with pip.
+
 ~~~console
-python -m pip install torchtcad
+python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/install.txt
 torchtcad capabilities
 torchtcad qualify
 torchtcad run gaa --strict --frequencies 1000000 -o my-gaa
@@ -20,11 +22,7 @@ torchtcad verify my-gaa
 torchtcad cite --format bibtex
 ~~~
 
-For an installation directly from GitHub, use the [release wheel](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/torchtcad-0.2.0-py3-none-any.whl).
-
-~~~console
-python -m pip install https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/torchtcad-0.2.0-py3-none-any.whl
-~~~
+[Download the tested MCP configuration](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/mcp.github.json) for uvx or [read the CLI guide](docs/AGENT_QUICKSTART.md).
 
 Start on CPU. For the workbench install `torchtcad[studio,io]` and run `torchtcad studio --open --port 0`. For NVIDIA CUDA install `torchtcad[cuda12]`, run `torchtcad doctor` and require both the CUDA and cuDSS checks to pass. For local MCP tools install `torchtcad[mcp]` and start `torchtcad mcp`. See the [agent instructions](AGENTS.md) for return codes, acceptance checks and provenance.
 
@@ -117,7 +115,7 @@ The base solver includes the frozen reference operators for its low-level API an
 ```console
 torchtcad refine gaa --resolutions 0.68 1 1.55 2.25 --backend cuda --rtol 0.02 -o grids
 torchtcad inverse --backend cuda --verify-resolution 2.25 -o design
-python -m pip install splgtcad
+python -m pip install -r https://github.com/hyoseokp/SPLGTCAD/releases/download/v0.2.0/install.txt
 splgtcad info
 splgtcad check --backend cuda --closure balanced
 splgtcad solve --backend cuda --closure sweep --drain 0.35 --ac -o learned-ac

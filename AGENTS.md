@@ -1,5 +1,7 @@
 # Using TorchTCAD in an agent workflow
 
+Install the GitHub release with `python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/install.txt` in a new Python 3.10+ environment. For uvx, use the [versioned MCP configuration](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/mcp.github.json).
+
 See [MCP client setup](docs/AGENT_QUICKSTART.md). Start with the installed package's `torchtcad capabilities` and `torchtcad doctor`. The former describes physics, operator domains and units. The latter compiles a small kernel and solves a test matrix when NVIDIA hardware is present. A CPU-only configuration can run the classical examples. Run `torchtcad qualify` on the selected backend to check independent DEVSIM controls.
 
 ## Solve a new case
