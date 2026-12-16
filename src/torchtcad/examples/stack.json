@@ -1,0 +1,16 @@
+{
+  "template": "stack",
+  "parameters": {
+    "sheets": 3,
+    "length_nm": 20,
+    "height_nm": 5,
+    "width_nm": 14,
+    "il_nm": 0.5,
+    "highk_nm": 2.5,
+    "eps_highk": 20,
+    "spacer_nm": 4,
+    "pitch_nm": 14,
+    "steps": 15,
+    "resolution": 1
+  }
+}

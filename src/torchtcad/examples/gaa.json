@@ -1,0 +1,23 @@
+{
+  "template": "gaa",
+  "parameters": {
+    "length_nm": 20,
+    "height_nm": 6,
+    "width_nm": 15,
+    "eot_nm": 1,
+    "extension_nm": 10,
+    "workfunction_V": -0.08,
+    "junction_nm": 1.5,
+    "channel_intervals": 8,
+    "supply_V": 0.7,
+    "resolution": 1,
+    "steps": 29
+  },
+  "model": {
+    "mobility": "doping",
+    "srh": true,
+    "vsat": true,
+    "driving": "electric"
+  },
+  "temperature_K": 300
+}

@@ -120,4 +120,3 @@ jobs:
           python -m pip install --no-cache-dir "torchtcad==${GITHUB_REF_NAME#v}"
           python -m pip check
           torchtcad qualify
-

@@ -1,0 +1,32 @@
+{
+  "seed": 531025,
+  "count": 128,
+  "classic32": {
+    "balance_max_V": 4.6237713269414385e-16,
+    "potential_max_mV": 4.3027796222024985,
+    "potential_rms_mV": 0.7977438654690545,
+    "surface_max_mV": 1.0954910500725212,
+    "log10_n_max_dec": 0.0722835162542741
+  },
+  "nn32": {
+    "balance_max_V": 3.476373550417352e-16,
+    "potential_max_mV": 8.406840251456433,
+    "potential_rms_mV": 1.456899884701518,
+    "surface_max_mV": 0.046315105957794554,
+    "log10_n_max_dec": 0.1412287003563015
+  },
+  "classic128": {
+    "balance_max_V": 2.379159161123349e-16,
+    "potential_max_mV": 0.25469433231329897,
+    "potential_rms_mV": 0.04906403286619405,
+    "surface_max_mV": 0.06759625994819214,
+    "log10_n_max_dec": 0.0042786764664038395
+  },
+  "reference": {
+    "balance_max_V": 1.549660266324999e-16,
+    "potential_max_mV": 0.0,
+    "potential_rms_mV": 0.0,
+    "surface_max_mV": 0.0,
+    "log10_n_max_dec": 0.0
+  }
+}

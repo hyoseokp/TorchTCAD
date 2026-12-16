@@ -1,0 +1,22 @@
+# TorchTCAD
+
+> Python and CUDA semiconductor device simulation with finite-volume DD, small-signal AC, terminal adjoints and optional conservative learned operators. Research release 0.2.0.
+
+## Entry points
+
+- [Quick start](README.md) covers source installation, the GPU backend and minimal CPU examples.
+- [Agent guide](AGENTS.md) covers safe execution, recording provenance and checking results.
+- [Physics](docs/PHYSICS.md) explains equations, units and scope.
+- [Workflows](docs/WORKFLOWS.md) describes decks, physical laws, data export, PyTorch and parallel execution.
+- [Cylindrical devices](docs/NANOWIRE.md) explains axisymmetric geometry and the external benchmark.
+- [Solver comparison](docs/MIGRATION.md) explains reference controls and transfer limitations.
+- [Model card](MODEL_CARD.md) describes the supported domain of each learned closure.
+- [Validation](docs/BENCHMARKS.md) identifies controls, experiments and measured-data limitations.
+- [Citation](CITATION.cff) identifies this software version and its author.
+- [Notices](NOTICES.md) distinguishes the original code and public measured data.
+
+## Machine interfaces
+
+Install torchtcad for the device engine. The additional splgtcad command belongs to the companion distribution at https://github.com/hyoseokp/SPLGTCAD. Start with torchtcad capabilities, torchtcad doctor and torchtcad qualify. Generate a deck with torchtcad example gaa, validate before solving, use strict mode and check the manifest. Report unsuccessful or quarantined jobs explicitly. A learned operator is only available within a bounded family. Use a direct calculation when a deck is outside that domain.
+
+Use the stdio MCP server through torchtcad mcp after installing its optional dependency. Request the live tool list. No web service is required.

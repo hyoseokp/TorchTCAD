@@ -1,0 +1,49 @@
+# TorchTCAD
+
+[GitHub](https://github.com/hyoseokp/TorchTCAD) · [Agent instructions](https://github.com/hyoseokp/TorchTCAD/blob/main/AGENTS.md) · [Physical models](https://github.com/hyoseokp/TorchTCAD/blob/main/docs/PHYSICS.md) · [Validation](https://github.com/hyoseokp/TorchTCAD/blob/main/docs/BENCHMARKS.md) · [Cite](https://github.com/hyoseokp/TorchTCAD/blob/main/CITATION.cff)
+
+**TorchTCAD** solves semiconductor device equations on CPU and NVIDIA CUDA in double precision. It includes drift–diffusion, DC I–V, multi-terminal AC, C–V, physical fields, terminal adjoints and a local device workbench. Start with a PN junction, a planar MOSFET, FinFET, stacked nanosheets or a cylindrical gate-all-around wire.
+
+## Install and check
+
+```console
+python -m pip install torchtcad
+torchtcad capabilities
+torchtcad qualify
+torchtcad run gaa --strict --frequencies 1000000 -o my-gaa
+torchtcad verify my-gaa
+torchtcad cite --format bibtex
+```
+
+Use a new result folder per solve. The CPU controls run locally against bundled numerical data. The first call can take longer while operators compile. The optional extras support distinct workflows.
+
+```console
+python -m pip install "torchtcad[studio,io]"
+torchtcad studio --open --port 0
+python -m pip install "torchtcad[cuda12]"
+torchtcad doctor
+torchtcad qualify --backend cuda
+```
+
+Install `torchtcad[mcp]` for a local stdio MCP server and `torchtcad[torch]` for first-order PyTorch differentiation. Select CUDA explicitly. Check that the driver, kernel and cuDSS tests pass on the target host.
+
+## Python
+
+```python
+import torchtcad as tc
+
+device = tc.example("gaa", length_nm=20, width_nm=15, height_nm=6)
+path = tc.sweep("gate", 0, 0.7, 15, fixed={"drain": 0.7})
+result = tc.simulate(device, path, strict=True)
+assert result.ok and len(result.points) == 15
+print(result.current("drain")[-1], result.charge("gate")[-1])
+print(tc.citation())
+```
+
+Voltages use V, dimensions nm, concentrations cm⁻³, device currents A and terminal charges C. Positive current flows into the device. The [operating guide](https://github.com/hyoseokp/TorchTCAD/blob/main/docs/WORKFLOWS.md) covers meshing, custom models and dataset generation. [SPLGTCAD](https://github.com/hyoseokp/SPLGTCAD) provides the high-level learned nanosheet API.
+
+This is **alpha research software**. Validate each model, contact and mesh for the intended technology. The templates carry no foundry qualification. Original code and synthetic weights are MIT licensed. The [IHP measured-data excerpts](https://github.com/hyoseokp/TorchTCAD/blob/main/NOTICES.md) are under Apache-2.0.
+
+## Citation
+
+Park, Hyoseok (2026). *TorchTCAD*, version 0.2.0. [Software and citation metadata](https://github.com/hyoseokp/TorchTCAD/releases/tag/v0.2.0). Record the calculation inputs and version alongside the citation.

@@ -1,0 +1,65 @@
+{
+  "label_seconds": 0.05009699999936856,
+  "ntrain": 128,
+  "nval": 96,
+  "static24": {
+    "steps": 180,
+    "cost": 0.018493696282642254,
+    "evals": 203,
+    "seconds": 0.3468364999862388,
+    "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+    "validation": {
+      "q_mV_max": 0.3394880205178086,
+      "q_mV_rms": 0.06467661992281278,
+      "c_max": 0.001550290376385377,
+      "c_rms": 0.00020405479496771745,
+      "c_p99": 0.0007625241369255242,
+      "unconverged": 0
+    }
+  },
+  "learned24": {
+    "steps": 600,
+    "cost": 0.0017319435766176032,
+    "evals": 644,
+    "seconds": 1.2526826000248548,
+    "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+    "validation": {
+      "q_mV_max": 0.07373013711819543,
+      "q_mV_rms": 0.01289114989647218,
+      "c_max": 0.0007098668593417123,
+      "c_rms": 9.119871043820809e-05,
+      "c_p99": 0.00029371482622761805,
+      "unconverged": 0
+    }
+  },
+  "static32": {
+    "steps": 180,
+    "cost": 0.018063967505209895,
+    "evals": 204,
+    "seconds": 0.5974776000075508,
+    "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+    "validation": {
+      "q_mV_max": 0.19851449269825405,
+      "q_mV_rms": 0.0361790829165772,
+      "c_max": 0.0008759379387746624,
+      "c_rms": 0.00011271389199994558,
+      "c_p99": 0.00044111442700035385,
+      "unconverged": 0
+    }
+  },
+  "learned32": {
+    "steps": 600,
+    "cost": 0.0014073114905083497,
+    "evals": 632,
+    "seconds": 2.0593610999931116,
+    "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+    "validation": {
+      "q_mV_max": 0.041535193675060894,
+      "q_mV_rms": 0.007053564215900063,
+      "c_max": 0.00024730412225848486,
+      "c_rms": 4.045975192862842e-05,
+      "c_p99": 0.00014104586241363732,
+      "unconverged": 0
+    }
+  }
+}

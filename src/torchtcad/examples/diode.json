@@ -1,0 +1,27 @@
+{
+  "template": "pn",
+  "parameters": {
+    "dim": 1,
+    "intervals": 501,
+    "transition_nm": 10,
+    "doping_cm3": 100000000000000000
+  },
+  "sweep": {
+    "terminal": "anode",
+    "fixed": {
+      "cathode": 0
+    },
+    "values": [
+      -0.3,
+      -0.2,
+      -0.1,
+      0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.55
+    ]
+  }
+}

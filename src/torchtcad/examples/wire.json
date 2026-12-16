@@ -1,0 +1,14 @@
+{
+  "template": "wire",
+  "parameters": {
+    "length_nm": 20,
+    "diameter_nm": 6,
+    "workfunction_V": -0.21,
+    "channel_cm3": 1000000000000000,
+    "il_nm": 0.4,
+    "highk_nm": 2.82,
+    "resolution": 1,
+    "steps": 15
+  },
+  "temperature_K": 300
+}

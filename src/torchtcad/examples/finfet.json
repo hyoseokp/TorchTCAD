@@ -1,0 +1,17 @@
+{
+  "template": "finfet",
+  "parameters": {
+    "polarity": "n",
+    "length_nm": 20,
+    "height_nm": 22,
+    "width_nm": 7,
+    "steps": 15,
+    "resolution": 1
+  },
+  "model": {
+    "statistics": "fermi",
+    "mobility": "doping",
+    "vsat": true,
+    "srh": true
+  }
+}

@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite this software version and record the device deck, solver settings and any learned weights."
+type: software
+title: TorchTCAD
+version: "0.2.0"
+date-released: "2026-12-17"
+authors:
+  - family-names: Park
+    given-names: Hyoseok
+repository-code: "https://github.com/hyoseokp/TorchTCAD"
+url: "https://github.com/hyoseokp/TorchTCAD/releases/tag/v0.2.0"
+license: MIT
+abstract: "Finite-volume semiconductor device simulation on CPU and NVIDIA CUDA with DC, AC, C-V and terminal adjoints."
+keywords:
+  - semiconductor device simulation
+  - TCAD
+  - drift diffusion
+  - gate all around
+  - CUDA
+  - scientific machine learning

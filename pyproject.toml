@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "torchtcad"
+version = "0.2.0"
+description = "CUDA semiconductor device simulation in 1D, 2D and 3D with DC and AC transport, GAA inverse design and learned coarse grids"
+requires-python = ">=3.10"
+readme = "PYPI.md"
+license = "MIT AND Apache-2.0"
+license-files = ["LICENSE", "src/torchtcad/data/IHP-LICENSE.txt"]
+authors = [{name = "Hyoseok Park"}]
+keywords = ["TCAD", "drift-diffusion", "GAA", "FinFET", "MOS capacitor", "semiconductor", "silicon", "C-V", "Poisson", "finite volume", "CUDA", "MCP"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Programming Language :: Python :: 3",
+  "Environment :: GPU :: NVIDIA CUDA",
+]
+dependencies = ["numpy>=1.24", "numba>=0.59", "scipy>=1.12", "threadpoolctl>=3"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2,<3"]
+studio = ["fastapi>=0.115","uvicorn>=0.30"]
+io = ["meshio>=5.3","h5py>=3.9"]
+pardiso = ["pypardiso>=0.4.6"]
+cuda12 = ["nvidia-cudss-cu12==0.7.1.6", "nvidia-cuda-nvrtc-cu12>=12.6,<13", "nvidia-cuda-runtime-cu12>=12.6,<13", "nvidia-cublas-cu12>=12.6,<13"]
+test = ["pytest>=8"]
+torch = ["torch>=2.4"]
+webtest = ["playwright>=1.40"]
+reference = ["devsim>=2.11,<3","matplotlib>=3.8"]
+reproduce = ["scipy>=1.10", "matplotlib>=3.8"]
+
+[project.urls]
+Homepage = "https://github.com/hyoseokp/TorchTCAD"
+Repository = "https://github.com/hyoseokp/TorchTCAD"
+Documentation = "https://github.com/hyoseokp/TorchTCAD/blob/main/docs/WORKFLOWS.md"
+"Agent guide" = "https://github.com/hyoseokp/TorchTCAD/blob/main/AGENTS.md"
+Citation = "https://github.com/hyoseokp/TorchTCAD/blob/main/CITATION.cff"
+Validation = "https://github.com/hyoseokp/TorchTCAD/blob/main/docs/BENCHMARKS.md"
+Issues = "https://github.com/hyoseokp/TorchTCAD/issues"
+Changelog = "https://github.com/hyoseokp/TorchTCAD/blob/main/CHANGELOG.md"
+SPLGTCAD = "https://github.com/hyoseokp/SPLGTCAD"
+
+[project.scripts]
+torchtcad = "torchtcad.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["torchtcad*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+torchtcad = ["weights/*.npz", "web/*.js", "web/*.css", "web/*.html", "data/*.txt", "data/*.cff", "data/*.bib", "data/*.json", "examples/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["cuda: requires NVIDIA CUDA and NVRTC"]

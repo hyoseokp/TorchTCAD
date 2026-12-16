@@ -1,0 +1,13 @@
+{
+  "template": "planar",
+  "parameters": {
+    "polarity": "p",
+    "length_nm": 45,
+    "height_nm": 34,
+    "width_nm": 1000,
+    "eot_nm": 1.2,
+    "steps": 17,
+    "supply_V": 0.7
+  },
+  "temperature_K": 300
+}

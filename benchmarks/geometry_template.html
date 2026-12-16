@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>TorchTCAD · GAA 치수와 전기 특성</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#132f4a;--sub:#576e84;--line:#dce5ed;--brand:#007a70;--green:#00a28d;--paper:#f3f6fa;--blue:#3568b8;--warm:#bf631e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 "Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;border:1px solid #cfdae6;padding:7px 12px;min-height:35px;border-radius:7px;background:white;cursor:pointer}
+button:hover,select:hover{border-color:#789db5;background:#f7fbfc}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #91d9e3}
+button:disabled{opacity:.5;cursor:default}
+nav{background:#12283f;color:white;padding:0 4vw;height:62px;display:flex;align-items:center;gap:15px}
+nav svg{width:31px;flex-shrink:0}
+nav strong{font-size:19px;letter-spacing:-.65px}
+nav span{color:#b9cfdf;font-size:13px;border-left:1px solid #41546d;padding-left:15px}
+nav small{margin-left:auto;font-size:12px;color:#96ebd8}
+main{max-width:1480px;padding:25px 34px 40px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-1.15px;line-height:1.36}h2{font-size:17px;letter-spacing:-.45px}
+p{font-size:13px;color:var(--sub);line-height:1.7}
+.intro{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:0 0 19px}
+.intro p{margin-top:6px}
+.btn{background:var(--brand);color:white;border-color:var(--brand);font-weight:600;white-space:nowrap}
+.btn:hover{background:#006960;color:white}
+.inputs,.grid,.pair{display:grid;gap:16px}
+.inputs{grid-template-columns:1fr 1fr 1fr 1fr 1.05fr;gap:14px;align-items:end;padding:14px 17px;box-shadow:none}
+label{font-size:12px;color:var(--sub);font-weight:550;display:block}
+label select{display:block;margin-top:4px;width:100%;font-size:13.5px;color:var(--ink)}
+.card{background:white;border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden}
+.tabs{display:flex;border:1px solid #d7e1ec;border-radius:8px;margin-top:4px;background:#f0f4fa;padding:3px;gap:4px}
+.tabs button{font-size:13px;border:0;background:transparent;color:#506b82;padding:5px 9px;flex-grow:1;min-height:28px}
+.tabs .on{background:white;color:var(--brand);font-weight:650;box-shadow:0 1px 4px #11253f1c}
+.grid{grid-template-columns:1.05fr .95fr;margin:16px 0}
+.panel{padding:18px 20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pill{font-size:12px;color:var(--brand);background:#def6f0;padding:4px 9px;border-radius:6px;font-weight:600}
+.lefttop,.righttop{min-height:55px}
+.tiny{font-size:12px;color:var(--sub)}
+#focus{display:flex;gap:3px;align-items:center}
+#focus select{font-size:13px;min-width:115px}
+#focus button{padding:3px 10px;font-size:17px}
+svg.graph{width:100%;max-height:355px;display:block;overflow:visible;font-family:"Segoe UI","Malgun Gothic",Arial,sans-serif}
+svg g.dot{cursor:pointer}
+.dot circle{transition:stroke-width .1s}
+.dot:hover circle{stroke:#0d304a;stroke-width:2}
+.plot{position:relative;min-height:160px}
+#tip{pointer-events:none;position:absolute;max-width:220px;padding:9px 13px;color:white;border-radius:7px;background:#142f49f5;font-size:12px;box-shadow:0 3px 18px #04213518}
+.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);padding-top:5px}
+.swatch{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.separator{height:1px;background:var(--line);margin:14px 0}
+.metricRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.metric{border-left:2px solid #80beae;padding:0 10px;min-width:0}
+.metric small{font-size:12px;color:var(--sub);white-space:nowrap}
+.metric b{font-size:19px;font-weight:650;letter-spacing:-.3px;display:block;line-height:1.4}
+.rack{display:grid;grid-template-columns:1fr 1fr;gap:9px 19px;margin:11px 0}
+.rack div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--sub)}
+.rack b{color:var(--ink);font-weight:600}
+#curve{font-size:13px}
+#picked{margin-left:auto;color:#185380}
+.pair{grid-template-columns:1fr 1fr;margin-bottom:16px}
+.coeff{display:grid;grid-template-columns:120px 1fr 67px;gap:12px;align-items:center;border:0;background:none;width:100%;padding:7px 6px;text-align:left;font-size:13px}
+.coeff:hover,.coeff.active{background:#f2f8fa}
+.coeff b{font-variant-numeric:tabular-nums;text-align:right;font-size:13px}
+.track{height:12px;background:#f2f5f9;border-radius:3px;position:relative}
+.track:after{content:'';position:absolute;width:1px;background:#8399ab;left:50%;height:20px;top:-4px}
+.track i{position:absolute;border-radius:2px;top:0;bottom:0}
+#coeffs{margin:10px 0}
+#tableOuter{overflow:auto;max-height:330px;border:1px solid var(--line);border-radius:9px;margin-top:12px}
+table{border-collapse:separate;border-spacing:0;min-width:100%;font-size:12px;white-space:nowrap;text-align:right}
+th,td{padding:7px 11px;border-bottom:1px solid #e7edf4}
+th{background:#f4f8fc;color:#516d84;position:sticky;top:0}tr:last-child td{border:0}
+tr:hover td{background:#ebf8f5}
+summary{font-weight:600;cursor:pointer;color:#173d5a}
+details p{padding-top:10px}
+footer{margin-top:18px;font-size:12px;color:var(--sub);text-align:center}
+@media(max-width:1050px){.inputs{grid-template-columns:repeat(3,1fr)}.grid,.pair{grid-template-columns:1fr}.lefttop,.righttop{min-height:0;margin-bottom:12px}.metricRow{gap:5px}main{padding:22px}.panel{padding:17px}}
+@media(max-width:620px){nav span{display:none}nav{height:52px;gap:10px}nav small{font-size:10px}nav strong{font-size:17px}main{padding:14px 11px 23px}h1{font-size:21px}.intro{display:block}.intro button{margin-top:10px}.inputs{grid-template-columns:1fr 1fr;gap:11px;padding:11px}.inputs label:last-child{grid-column:span 2}.panel{padding:15px 12px}.rack{grid-template-columns:1fr}.metric{padding:0 4px}.metric b{font-size:14px}.metric small{font-size:10px}.coeff{grid-template-columns:87px 1fr 50px;font-size:12px}.plot{min-height:135px}.legend{gap:9px}.intro p{font-size:12px}.tabs button{padding:5px 7px}p{font-size:12px}}
+.constraint{display:grid;grid-template-columns:1.9fr 155px 185px auto;gap:15px;align-items:center;margin-bottom:16px}
+.constraint input{display:block;width:100%;margin-top:4px;padding:8px 12px;border-radius:7px;font:inherit;font-size:13.5px;background:white;border:1px solid #cfdae6;color:var(--ink)}
+.constraint button{align-self:end}
+.constraint p{margin-top:4px;line-height:1.6}
+#pickResult b{color:var(--brand);font-weight:600}
+#deck{font-size:12px;min-height:30px;padding:6px 9px}
+@media(max-width:1070px){.constraint{grid-template-columns:1fr 1fr auto}.constraint>div{grid-column:1/-1}}
+@media(max-width:570px){.constraint{grid-template-columns:1fr 1fr;gap:8px}.constraint button{grid-column:span 2}#focus{flex-wrap:wrap;row-gap:7px}}
+</style>
+</head>
+<body>
+<nav><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#51e0bd" d="M2 10 18 2 34 10 18 18Z"/><path fill="#29b6ba" d="M2 15 18 23 34 15 34 20 18 28 2 20Z"/><path fill="#5d91f3" d="M2 23 18 31 34 23 34 27 18 35 2 27Z"/></svg><strong>TorchTCAD</strong><span>GAA 설계 데이터 탐색기</span><small>DC · 1 MHz AC · FP64</small></nav>
+<main>
+<div class="intro"><div><h1>나노시트 치수에 따른 전기 특성</h1><p id="intro"></p></div><button class="btn" id="allcsv">현재 데이터 CSV 저장</button></div>
+<section class="inputs card">
+ <label>구조 변수<select id="axis"></select></label>
+ <label>비교할 특성<select id="metric"></select></label>
+ <label>드레인 전압<select id="vd"><option value="0">0.05 V</option><option value="1" selected>0.70 V</option></select></label>
+ <label>데이터 분할<select id="split"></select></label>
+ <label>점 색상<select id="tone"></select></label>
+</section>
+<div class="grid">
+ <section class="card panel">
+   <div class="lefttop"><div class="row"><h2 id="scatterTitle"></h2><span class="pill" id="count"></span></div><p>점을 선택하면 해당 구조의 치수와 전압 곡선이 표시됩니다.</p></div>
+   <div id="scatter" class="plot"></div><div class="legend" id="legend"></div>
+   <div class="separator"></div>
+   <div class="row"><h2>선택한 소자</h2><div id="focus"><button id="deck" title="선택한 치수와 바이어스 조건을 TorchTCAD용 JSON으로 저장">소자 덱 저장</button><button id="prev" aria-label="이전 소자">‹</button><select id="device" aria-label="소자 번호"></select><button id="next" aria-label="다음 소자">›</button></div></div>
+   <div class="rack" id="spec"></div>
+ </section>
+ <section class="card panel">
+   <div class="righttop"><div class="row"><h2>전압 곡선</h2><select id="curve" aria-label="전압 곡선 종류"></select></div><p id="traceNote"></p></div>
+   <div id="plot" class="plot"></div><div class="legend"><span><b class="swatch" style="background:#007d71"></b>선택한 소자</span><span id="refName"></span><button id="pin">비교 기준으로 고정</button><button id="clear" hidden>고정 해제</button></div>
+   <div class="separator"></div>
+   <div class="metricRow" id="measures"></div>
+ </section>
+</div>
+<section class="card panel constraint"><div><h2>누설전류 제한을 만족하는 후보 찾기</h2><p id="pickResult" aria-live="polite"></p></div>
+<label>누설전류 상한 (pA)<input id="budget" type="number" value="0.5" min="0" step="0.05"></label>
+<label>탐색 기준<select id="goal"><option value="drive">구동전류 최대</option><option value="delay">ΔQg / Ion 최소</option></select></label><button id="pick" class="btn">후보 선택</button></section>
+<div class="pair">
+<section class="panel card"><div class="row"><h2>설계 변수와의 연관성</h2><div class="tabs"><button class="on" id="partial">부분 순위 상관</button><button id="spearman">스피어만 상관</button></div></div><div id="coeffs"></div><p id="rankNote"></p></section>
+<section class="panel card"><div class="row"><h2>수치 검증</h2><span class="pill">직접 해석</span></div><div id="quality" class="rack"></div>
+<p id="qualityNote"></p><div class="separator"></div><details><summary>물리 모델과 해석 범위</summary><p>300 K의 단일 실리콘 n형 GAA를 모델링했습니다. EOT 1 nm, 게이트 오프셋 −80 mV, 소스·드레인 농도 10¹⁹ cm⁻³, 채널 농도 10¹⁶ cm⁻³를 고정했습니다. 도핑에 따른 이동도와 속도 포화, SRH 재결합을 포함한 고전적 드리프트·확산 모델을 적용했습니다. 학습 보정과 양자 구속 보정은 사용하지 않았습니다.</p><p>접합 언더랩이 음수면 게이트와 접합이 겹칩니다. 총 길이는 게이트 길이와 양쪽 연장부 길이의 합입니다. 전하 변화량을 구동전류로 나눈 시간 지표에는 회로 부하와 배선 기생 성분이 포함되지 않습니다. 실제 제조 공정과의 일치 여부는 별도 검증이 필요합니다.</p></details>
+</section>
+</div>
+<section class="panel card"><div class="row"><h2 id="tableName">선택한 곡선</h2><button id="single">한 곡선 CSV 저장</button></div><div id="tableOuter"><table id="raw"></table></div></section>
+<footer>TorchTCAD 0.2.0a2 · 실리콘 단일 나노시트 수치해석 데이터 · 오프라인에서 사용 가능</footer>
+</main><script>
+'use strict';
+const db=/*INSERT_DATA*/null;
+const $=s=>document.getElementById(s);
+const inputNames=['게이트 길이','시트 폭','시트 두께','연장부 길이','접합 언더랩'];
+const outputNames=['구동전류','누설전류','문턱전압','문턱 아래 기울기','최대 gm','게이트 정전용량','ΔQg / Ion','DIBL'];
+const splits={train:'학습',validation:'검증',test:'시험',all:'전체'};
+const colors={train:'#007f73',validation:'#4477c6',test:'#c46c26'};
+const lines=[
+ ['드레인 전류 · 선형',1,1e6,'µA',false],
+ ['드레인 전류 · 로그',1,1,'A',true],
+ ['게이트 전하',3,1e18,'aC',false],
+ ['게이트 정전용량',8,1e18,'aF',false],
+ ['트랜스컨덕턴스',6,1e6,'µS',false],
+ ['출력 컨덕턴스',7,1e6,'µS',false],
+ ['드레인 결합 용량',9,1e18,'aF',false]
+];
+const s={x:1,y:0,drain:1,split:'train',tone:2,index:0,curve:1,mode:'partial',pin:null};
+const str=(t,d=3)=>Number.isFinite(t)?String(Number(t.toPrecision(d))):'–';
+const scientific=x=>Number.isFinite(x)?x.toExponential(3).replace('e+','e'):'–';
+const opts=(el,items,n)=>{$(el).innerHTML=Object.entries(items).map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('');$(el).value=String(n)};
+const records=()=>db.data.filter(i=>s.split==='all'||s.split===i.split);
+const card=(a,b)=>'<div><span>'+a+'</span><b>'+b+'</b></div>';
+const vizHue=t=>{t=Math.min(1,Math.max(0,t));const a=[58,96,178],b=[0,154,137],c=[219,130,32];const v=t<.5?a:b,u=t<.5?b:c,p=t<.5?t*2:t*2-1;return 'rgb('+v.map((v,i)=>Math.round(v*(1-p)+u[i]*p)).join(',')+')'};
+const number=(x,d=3)=>Number.isFinite(x)?x.toFixed(d).replace(/\.?0+$/,''):'–';
+function htmlText(x,y,str,anchor='middle',size=11,col='#536c83',bold=450){
+ return '<text x="'+x+'" y="'+y+'" fill="'+col+'" font-size="'+size+'" font-weight="'+bold+'" text-anchor="'+anchor+'">'+str+'</text>'
+}
+function ticks(a,b,n){return Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)}
+function frame(id,xs,ys,xtitle,ytitle,log=false,xrange=null){
+ const small=$(id).clientWidth<445,W=small?420:580,H=small?304:314,L=small?56:64,R=W-19,T=33,B=H-50;
+ let x0=xrange?xrange[0]:Math.min(...xs),x1=xrange?xrange[1]:Math.max(...xs);
+ let low=Math.min(...ys),high=Math.max(...ys);
+ let y0,y1,yt;
+ if(log){y0=Math.floor(Math.log10(low));y1=Math.ceil(Math.log10(high));if(y0===y1)y0-=1;
+    yt=[];for(let q=y0;q<=y1;q+=Math.max(1,Math.ceil((y1-y0)/6)))yt.push(q)
+ }else{
+    if(id==='plot'){low=Math.min(low,0);high=Math.max(high,0)}
+    if(low===high){low-=.05;high+=.05}
+    let h=(high-low)/5,base=10**Math.floor(Math.log10(h)),step=([1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(o=>o>=h/base)||10)*base;
+    y0=step*Math.floor(low/step);y1=step*Math.ceil(high/step);
+    yt=[];for(let t=y0;t<y1+step*.01;t+=step)yt.push(Math.abs(t)<.00001*step?0:t)
+ }
+ const X=x=>L+(x-x0)/(x1-x0)*(R-L);
+ const Y=y=>B-((log?Math.log10(y):y)-y0)/(y1-y0)*(B-T);
+ const a=small?4:id==='plot'?7:5;
+ let html='<svg class="graph" aria-label="'+ytitle+'" role="img" viewBox="0 0 '+W+' '+H+'">';
+ for(const x of ticks(x0,x1,a)){
+    html+='<path d="M'+X(x)+' '+T+'V'+B+'" stroke="#e5edf4"/>'+htmlText(X(x),B+19,str(x,4));
+ }
+ for(const t of yt){
+    let y=Y(log?10**t:t);
+    html+='<path d="M'+L+' '+y+'H'+R+'" stroke="#dfe8f1"/>'+htmlText(L-8,y+4,log?'1e'+t:str(t,4),'end')
+ }
+ html+=htmlText(6,16,ytitle,'start',12,'#24455d',600)+htmlText((L+R)/2,H-6,xtitle,'middle',12,'#344d64',550)
+ return {html,X,Y,B,W,H}
+}
+function makeScatter(){
+ const rows=records().filter(r=>Number.isFinite(r.records[s.drain].metrics[s.y]));
+ const key=db.inputs[s.x],a=inputNames[s.x],b=outputNames[s.y],u=db.units[s.y];
+ $('scatterTitle').textContent=a+'에 따른 '+b;
+ $('count').textContent=splits[s.split]+' '+rows.length+'개';
+ const xs=rows.map(r=>r.geometry[s.x]),ys=rows.map(r=>r.records[s.drain].metrics[s.y]);
+ const f=frame('scatter',xs,ys,a+' (nm)',b+' ('+u+')',false,db.ranges[key]);
+ const colorByGroup=s.tone===-1;
+ const range=colorByGroup?[0,1]:db.ranges[db.inputs[s.tone]];
+ let html=f.html;
+ let picked='';
+ rows.forEach((r,k)=>{
+    const idx=db.data.indexOf(r),z=r.geometry[s.tone],c=colorByGroup?colors[r.split]:vizHue((z-range[0])/(range[1]-range[0]));
+    const x=f.X(xs[k]),y=f.Y(ys[k]);
+    const ring=idx===s.index?'#122d47':idx===s.pin?'#c4641d':'';
+    const dot='<g class="dot" data-idx="'+idx+'"><circle cx="'+x+'" cy="'+y+'" r="7" fill="transparent"/>'+
+    '<circle cx="'+x+'" cy="'+y+'" r="'+(ring?5.2:3.4)+'" stroke="white" stroke-width=".7" fill="'+c+'" opacity="'+(ring?1:.83)+'"/>'+
+    (ring?'<circle cx="'+x+'" cy="'+y+'" r="8.2" fill="none" stroke="'+ring+'" stroke-width="2.3"/>':'')+'</g>';
+    if(ring)picked+=dot;else html+=dot
+ });
+ $('scatter').innerHTML=html+picked+'</svg><div id="tip" hidden></div>';
+ $('legend').innerHTML=colorByGroup?['train','validation','test'].map(k=>'<span><b class="swatch" style="background:'+colors[k]+'"></b>'+splits[k]+'</span>').join(''):
+    '<span>'+inputNames[s.tone]+'</span><span>'+str(range[0])+'</span><span style="width:105px;height:8px;border-radius:5px;background:linear-gradient(90deg,#3a60b2,#009a89,#db8220)"></span><span>'+str(range[1])+' nm</span>';
+ const box=$('scatter'),tip=$('tip');
+ box.querySelectorAll('.dot').forEach(node=>{
+   const idx=+node.dataset.idx,r=db.data[idx];
+   node.addEventListener('pointermove',ev=>{
+    const rect=box.getBoundingClientRect();
+    tip.hidden=false;
+    tip.innerHTML='<b>'+r.id+'</b> · '+splits[r.split]+'<br>'+a+' '+str(r.geometry[s.x],4)+' nm<br>'+b+' '+str(r.records[s.drain].metrics[s.y],5)+' '+u;
+    tip.style.left=Math.max(0,Math.min(rect.width-tip.offsetWidth,ev.clientX-rect.left+10))+'px';
+    tip.style.top=Math.max(2,ev.clientY-rect.top-tip.offsetHeight-8)+'px'
+   });
+   node.addEventListener('pointerleave',()=>tip.hidden=true);
+   node.onclick=()=>{s.index=idx;draw()}
+ })
+}
+function makeCurve(){
+ const rec=db.data[s.index],active=rec.records[s.drain], [name,j,mul,unit,log]=lines[s.curve];
+ const series=[];
+ if(s.pin!==null&&s.pin!==s.index)series.push([db.data[s.pin].records[s.drain],'#c56b24',true]);
+ series.push([active,'#007e74',false]);
+ const all=series.flatMap(t=>t[0].series[j].map(v=>v*mul));
+ const f=frame('plot',active.series[0],all,'게이트 전압 (V)',name.split(' · ')[0]+' ('+unit+')',log);
+ let html=f.html;
+ for(const [r,c,dash] of series){
+   const points=r.series[0].map((x,k)=>[f.X(x),f.Y(r.series[j][k]*mul)]);
+   const path=points.map((xy,i)=>(i?'L':'M')+xy.join(' ')).join(' ');
+   html+='<path d="'+path+'" stroke="'+c+'" stroke-width="2.6" stroke-linejoin="round" fill="none" '+(dash?'stroke-dasharray="6 4"':'')+'/>';
+   if(!dash)html+=points.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="2.5" fill="'+c+'" stroke="white" stroke-width=".65"><title>Vg '+str(r.series[0][k])+' V · '+str(r.series[j][k]*mul,5)+' '+unit+'</title></circle>').join('');
+ }
+ $('plot').innerHTML=html+'</svg>';
+ $('traceNote').textContent=rec.id+' · 드레인 '+active.voltage.toFixed(2)+' V · 전압 '+active.series[0].length+'점';
+ $('refName').innerHTML=s.pin!==null?'<b class="swatch" style="background:#c56b24"></b>'+db.data[s.pin].id:'';
+ $('pin').disabled=s.pin===s.index;
+ $('clear').hidden=s.pin===null;
+ const names=[0,1,2];
+ $('measures').innerHTML=names.map(i=>'<div class="metric"><small>'+outputNames[i]+'</small><b>'+str(active.metrics[i],4)+' '+db.units[i]+'</b></div>').join('');
+ $('spec').innerHTML=rec.geometry.map((x,j)=>card(inputNames[j],x.toFixed(3)+' nm')).join('')+card('소속',splits[rec.split]);
+ $('tableName').textContent=rec.id+' · 바이어스별 원자료';
+ $('raw').innerHTML='<thead><tr>'+db.columns.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+active.series[0].map((x,i)=>'<tr>'+active.series.map((v,k)=>'<td>'+(k===0?x.toFixed(3):scientific(v[i]))+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ $('tableOuter').scrollTop=0;
+ const q=rec.refined,rows=active.series;
+ $('quality').innerHTML=card('공간 격자점','3,311')+card('격자 재검사',q?'8,235점과 대조':'표본 외')+card('최대 전류 불균형',scientific(Math.max(...rows[11]))+' A')+card('최대 AC 불균형',scientific(Math.max(...rows[13]))+' S')+
+   card('문턱 아래 기울기',str(active.metrics[3],4)+' mV/dec')+card('Cgg (Vg = 0.7 V)',str(active.metrics[5],4)+' aF')+card('DIBL',str(active.metrics[7],4)+' mV/V')+card('ΔQg / Ion',str(active.metrics[6],4)+' ps');
+ $('qualityNote').textContent=(q?'선택한 곡선의 격자 간 평균 전류 차이는 '+(active.mare*100).toFixed(3)+'%입니다. ':'')+'전체 중 '+db.n_fine+'개 구조를 더 조밀한 격자로 재계산했습니다. 두 격자 간 평균 절대 상대 전류 차이는 '+(100*db.mesh_mare).toFixed(3)+'%이며 소자 실측 오차와는 구분됩니다.';
+}
+function associations(){
+ const metric=db.outputs[s.y],raw=db.correlations[s.split][s.drain][metric],values=raw[s.mode];
+ const order=inputNames.map((_,i)=>i).sort((x,y)=>Math.abs(values[y])-Math.abs(values[x]));
+ $('coeffs').innerHTML=order.map(j=>{
+    const v=values[j],width=Math.abs(v)*50;
+    return '<button data-col="'+j+'" class="coeff '+(s.x===j?'active':'')+'"><span>'+inputNames[j]+'</span><div class="track"><i style="width:'+width+'%;left:'+(v>=0?50:50-width)+'%;background:'+(v>=0?'#007f74':'#426eaf')+'"></i></div><b>'+(v>0?'+':'')+v.toFixed(3)+'</b></button>'
+ }).join('');
+ $('rankNote').textContent=(s.mode==='partial'?'나머지 네 변수의 순위를 통제한 뒤 남는 상관입니다. ':'각 치수와 전기 특성의 순위 사이 상관입니다. ')+raw.count+'개 구조의 정렬 결과이며 변수의 범위와 표본에 따라 달라집니다. 원인과 결과를 입증하지 않습니다.';
+ for(const key of ['partial','spearman'])$(key).classList.toggle('on',s.mode===key);
+ for(const b of $('coeffs').querySelectorAll('button'))b.onclick=()=>{s.x=+b.dataset.col;$('axis').value=s.x;draw()}
+}
+function candidate(){
+ const cap=$('budget').valueAsNumber;
+ if(!Number.isFinite(cap)||cap<0){$('pickResult').textContent='0 이상의 유한한 전류 상한을 입력하세요.';$('pick').disabled=true;return null}
+ const ids=records().filter(r=>r.records[s.drain].metrics[1]<=cap);
+ if(!ids.length){$('pickResult').textContent='선택한 세트에 조건을 만족하는 소자가 없습니다.';$('pick').disabled=true;return null}
+ const order=$('goal').value==='drive'?-1:1,key=order===-1?0:6;
+ ids.sort((a,b)=>order*(a.records[s.drain].metrics[key]-b.records[s.drain].metrics[key]));
+ const best=ids[0],m=best.records[s.drain].metrics;
+ $('pick').disabled=false;
+ $('pickResult').innerHTML=splits[s.split]+' 세트에서 '+ids.length+'개가 조건을 만족합니다. <b>'+best.id+'</b> · '+str(m[0],4)+' µA · '+str(m[1],4)+' pA · '+str(m[6],4)+' ps';
+ return best
+}
+function saveDeck(){
+ const d=db.data[s.index],r=d.records[s.drain];
+ const item={template:'gaa',parameters:{...Object.fromEntries(db.inputs.map((k,i)=>[k,d.geometry[i]])),resolution:1.55,steps:29,channel_intervals:8,eot_nm:1,workfunction_V:-.08,sd_cm3:1.e19,channel_cm3:1.e16,junction_nm:1.5,supply_V:.7},
+   sweep:{terminal:'gate',values:r.series[0],fixed:{source:0,drain:r.voltage}}};
+ const f=new Blob([JSON.stringify(item,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.download=d.id+'-Vd'+r.voltage+'-device.json';
+ a.href=URL.createObjectURL(f);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800)
+}
+function draw(){
+ const list=records();
+ if(!list.includes(db.data[s.index]))s.index=db.data.indexOf(list[0]);
+ opts('device',Object.fromEntries(list.map(r=>[db.data.indexOf(r),r.id])),s.index);
+ makeScatter();makeCurve();associations();candidate()
+}
+function step(dir){
+ const a=records(),i=a.indexOf(db.data[s.index]);s.index=db.data.indexOf(a[(i+dir+a.length)%a.length]);draw()
+}
+function download(single){
+ const arr=single?[db.data[s.index]]:records();
+ const rows=[['design_id','split',...db.inputs,'Vd_V','point',...db.columns].join(',')];
+ for(const d of arr){
+   for(const r of (single?[d.records[s.drain]]:d.records)){
+     r.series[0].forEach((_,i)=>rows.push([d.id,d.split,...d.geometry,r.voltage,i,...r.series.map(x=>x[i])].join(',')))
+   }
+ }
+ const b=new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.download=single?arr[0].id+'-Vd'+arr[0].records[s.drain].voltage+'.csv':'torchtcad-'+s.split+'-both-biases.csv';
+ a.href=URL.createObjectURL(b);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800)
+}
+function initial(){
+ $('intro').textContent='완전 결합 드리프트·확산 해석 · '+db.n+'개 구조 · '+(db.n*2)+'개 I–V 곡선 · '+(db.n*58).toLocaleString()+'개 바이어스 조건';
+ opts('axis',inputNames,s.x);opts('metric',outputNames,s.y);opts('tone',{'-1':'데이터 분할',...inputNames},s.tone);
+ opts('split',Object.fromEntries(Object.keys(splits).filter(k=>db.correlations[k]).map(k=>[k,splits[k]+' · '+(k==='all'?db.n:db.split_sizes[k])])),s.split);
+ opts('curve',lines.map(q=>q[0]),s.curve);
+ $('allcsv').textContent='선택한 세트 CSV 저장';
+ for(const [id,key] of Object.entries({axis:'x',metric:'y',vd:'drain',split:'split',tone:'tone',curve:'curve',device:'index'})){
+    $(id).onchange=e=>{
+        s[key]=id==='split'?e.target.value:+e.target.value;
+        if(id==='metric'){s.curve=({0:0,1:1,2:1,3:1,4:4,5:3,6:2,7:1})[s.y];$('curve').value=s.curve}
+        if(id==='split')s.pin=null;
+        draw()
+    }
+ }
+ for(const key of ['partial','spearman'])$(key).onclick=()=>{s.mode=key;associations()};
+ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('pin').onclick=()=>{s.pin=s.index;draw()};$('clear').onclick=()=>{s.pin=null;draw()};
+ $('deck').onclick=saveDeck;
+ $('budget').oninput=candidate;$('goal').onchange=candidate;
+ $('pick').onclick=()=>{const best=candidate();if(best){s.index=db.data.indexOf(best);draw();$('scatter').scrollIntoView({block:'center'})}};
+ $('single').onclick=()=>download(true);$('allcsv').onclick=()=>download(false);
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(draw,100)});
+ draw()
+}
+initial()
+</script></body></html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>TorchTCAD · Device Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23187570' d='M1 9L16 1L31 9L16 17ZM1 16L5 14L16 20L27 14L31 16L16 24ZM1 23L5 21L16 27L27 21L31 23L16 31Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true"><path fill="#51e0bd" d="M2 10 18 2 34 10 18 18Z"/><path fill="#29b6ba" d="M2 15 18 23 34 15 34 20 18 28 2 20Z"/><path fill="#5d91f3" d="M2 23 18 31 34 23 34 27 18 35 2 27Z"/></svg><span>Torch<b>TCAD</b></span><sup id="version">0.2</sup></div>
+  <nav id="nav">
+    <button data-mode="device" class="selected"><i data-icon="cube"></i>Device</button>
+    <button data-mode="design"><i data-icon="target"></i>Inverse design</button>
+    <button data-mode="batch"><i data-icon="tiles"></i>Datasets</button>
+    <button data-mode="validation"><i data-icon="chart"></i>Validation</button>
+  </nav>
+  <div class="headtools">
+    <button id="runs"><i data-icon="history"></i><span>Runs</span></button>
+    <button class="icon" id="help" title="Workflow and units" aria-label="Workflow and units"><i data-icon="help"></i></button>
+    <span class="divider"></span>
+    <button id="engine"><b id="healthLamp" class="lamp"></b><span id="engineText">Checking engine</span></button>
+  </div>
+</header>
+<div class="actions">
+  <div class="location"><span class="tinyicon"><i data-icon="chip"></i></span><span id="crumb">Devices</span><i data-icon="next"></i><strong id="pageTitle">Nanosheet GAA</strong><span id="stateBadge" class="badge">Example</span></div>
+  <div class="flex"></div>
+  <button id="loadBtn" class="quiet"><i data-icon="folder"></i>Open</button>
+  <button id="editBtn" class="quiet"><i data-icon="code"></i>Deck</button>
+  <button id="exportBtn" class="sub"><i data-icon="download"></i>Export<i data-icon="down"></i></button>
+  <label id="backendWrap"><i data-icon="cpu"></i><select id="backend" aria-label="Backend"><option value="cpu">CPU</option><option value="cuda">CUDA</option></select></label>
+  <button class="mainbtn" id="runBtn"><i data-icon="play"></i><span>Run sweep</span></button>
+</div>
+<input hidden id="fileLoad" type="file" accept=".json,application/json">
+<main>
+<aside id="inspector">
+  <div id="setup"></div>
+  <div class="bottom-control"><button id="reset" class="quiet"><i data-icon="reset"></i>Reset</button><span class="flex"></span><button id="preview" class="sub"><i data-icon="grid"></i>Check mesh</button></div>
+</aside>
+<section id="deviceView">
+ <div class="workspace">
+  <section id="viewer">
+    <div class="paneHead">
+      <div class="title"><i data-icon="cube"></i>Structure</div>
+      <span class="flex"></span>
+      <div id="planes" class="seg"><button data-plane="3d" class="selected">3D</button><button data-plane="xy">XY</button><button data-plane="xz">XZ</button><button data-plane="yz">YZ</button></div>
+      <button class="icon" id="expand" title="Expand view" aria-label="Expand view"><i data-icon="fit"></i></button>
+    </div>
+    <div id="viewport">
+      <canvas id="scene" tabindex="0" aria-label="Device geometry and field viewer. Drag to rotate, scroll to zoom."></canvas>
+      <div class="viewTop">
+        <div class="fieldSelect"><i data-icon="layers"></i><select id="field" aria-label="Visualized field"></select></div>
+        <button class="tool" id="meshBtn" title="Show discretization mesh"><i data-icon="grid"></i>Mesh</button>
+        <span class="flex"></span>
+        <button class="tool" id="hideGate" title="Toggle gate and contacts"><i data-icon="eye"></i></button>
+      </div>
+      <div class="viewZoom"><button id="zoomPlus" title="Zoom in">+</button><button id="zoomMinus" title="Zoom out">−</button><button id="homeBtn" title="Fit and restore orientation"><i data-icon="reset"></i></button></div>
+      <div id="viewLegend"></div>
+      <div id="slice" hidden><span id="sliceName">Z</span><input type="range" min="0" max="10" value="5" id="sliceValue" aria-label="Cut position"><small id="sliceText"></small></div>
+      <div id="probe" hidden></div>
+    </div>
+    <div class="viewStatus" id="viewStatus"></div>
+  </section>
+  <section class="records">
+   <div id="tabBar" class="tabbar"><button class="selected" data-table="dc">DC sweep</button><button data-table="ac">Small signal</button><button data-table="log">Solver log</button><span class="flex"></span><span id="tableCount"></span><button id="csv" class="icon" title="Export current table" aria-label="Export current table"><i data-icon="download"></i></button></div>
+   <div id="tableWrap"><table id="dataTable"></table></div>
+  </section>
+ </div>
+ <section class="analysis">
+   <div class="paneHead"><div class="title"><i data-icon="chart"></i>Characteristics</div><span class="flex"></span><button class="icon" id="plotSave" title="Save chart as SVG" aria-label="Save chart"><i data-icon="camera"></i></button></div>
+   <div class="scrollpane">
+    <div id="plotSettings"><select aria-label="Plot signal" id="signal"></select><div class="seg" id="scales"><button data-scale="linear" class="selected">Lin</button><button data-scale="log">Log</button></div></div>
+    <div id="chart"></div>
+    <div id="bias"><div class="row"><span id="biasLabel">Gate bias</span><strong id="biasText">0.70 V</strong></div><input type="range" id="biasValue" min="0" max="14" value="14" aria-label="Bias point"><div class="spread"><small id="biasMin"></small><small id="biasMax"></small></div></div>
+    <section class="properties"><div class="row"><h3>Electrical metrics</h3><button id="metricInfo" class="icon" title="Extraction definitions"><i data-icon="info"></i></button></div><div id="metrics"></div></section>
+    <section class="properties"><div class="row"><h3>Numerical checks</h3><span id="checksTag"></span></div><div id="quality"></div></section>
+   </div>
+ </section>
+</section>
+<section id="designView" class="page" hidden></section>
+<section id="batchView" class="page" hidden></section>
+<section id="validationView" class="page" hidden></section>
+</main>
+<footer><b class="lamp" id="jobLamp"></b><span id="footText">Loading verified sample…</span><span class="flex"></span><span id="footRight"></span></footer>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="Close" class="icon"><i data-icon="close"></i></button></div><div id="modalBody"></div></dialog>
+<div id="notification" role="status" hidden></div>
+<script src="render.js"></script>
+<script src="validation.js"></script>
+<script src="studio.js"></script>
+</body></html>

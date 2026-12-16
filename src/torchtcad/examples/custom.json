@@ -1,0 +1,79 @@
+{
+  "name": "Tapered donor contact profiles",
+  "axes": [
+    {
+      "range": [
+        0,
+        500
+      ],
+      "step": 10
+    },
+    {
+      "range": [
+        0,
+        32
+      ],
+      "step": 4
+    }
+  ],
+  "regions": [
+    {
+      "name": "bar",
+      "material": "reference",
+      "bounds": null,
+      "doping_cm3": 100000000000000000
+    }
+  ],
+  "contacts": [
+    {
+      "name": "source",
+      "kind": "ohmic",
+      "face": "x-"
+    },
+    {
+      "name": "drain",
+      "kind": "ohmic",
+      "face": "x+"
+    }
+  ],
+  "doping": [
+    {
+      "type": "erfc",
+      "value_cm3": 9900000000000000000,
+      "axis": "x",
+      "center_nm": 45,
+      "width_nm": 12,
+      "direction": -1
+    },
+    {
+      "type": "erfc",
+      "value_cm3": 9900000000000000000,
+      "axis": "x",
+      "center_nm": 455,
+      "width_nm": 12,
+      "direction": 1
+    }
+  ],
+  "materials": {
+    "reference": {
+      "base": "Si",
+      "eps": 11.7,
+      "mu_n": 1250,
+      "temperature_law": "silicon"
+    }
+  },
+  "model": {
+    "mobility": "doping",
+    "srh": true
+  },
+  "width_nm": 1000,
+  "sweep": {
+    "terminal": "drain",
+    "values": [
+      0,
+      0.025,
+      0.05,
+      0.1
+    ]
+  }
+}

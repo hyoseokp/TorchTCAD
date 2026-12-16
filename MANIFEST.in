@@ -1,0 +1,16 @@
+include mcp.example.json
+include *.cmd *.sh
+include README.md PYPI.md CHANGELOG.md llms.txt AGENTS.md CITATION.cff CITATION.bib MODEL_CARD.md NOTICES.md CONTRIBUTING.md
+recursive-include docs *.md *.png *.json
+recursive-include benchmarks *.py *.csv *.txt *.html
+recursive-exclude benchmarks/ihp_inputs/temp *
+recursive-include scripts *.py
+recursive-include reproduce *.py *.npz *.json *.csv *.png *.txt *.md SHA256SUMS
+recursive-include tests *.py
+recursive-include src/torchtcad/data *.txt *.json *.cff *.bib
+recursive-include src/torchtcad/web *.css *.html *.js
+recursive-include src/torchtcad/examples *.json
+recursive-include src/torchtcad/weights *.npz
+prune benchmarks/wire_cache
+prune validation
+global-exclude *.py[cod] *.nbc *.nbi

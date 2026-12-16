@@ -1,0 +1,459 @@
+{
+  "area_nm2": 1000000.0,
+  "axes": [
+    [
+      0.0,
+      1.9773423843852433,
+      3.818544577718987,
+      5.532979843714131,
+      7.129376096081104,
+      8.61586033093033,
+      10.0,
+      10.666666666666666,
+      11.333333333333334,
+      12.0,
+      12.878684370462386,
+      13.610235861384743,
+      14.21929140153177,
+      14.72636254496706,
+      15.148526251815046,
+      15.5,
+      15.75,
+      16.0,
+      16.47293745964273,
+      16.99228065342173,
+      17.56258302094475,
+      18.188844796006673,
+      18.876556847084345,
+      19.631748819563732,
+      20.461042001795466,
+      21.37170737849185,
+      22.371729380459584,
+      23.46987588960591,
+      24.675775113000356,
+      26.0,
+      27.32422488699964,
+      28.530124110394095,
+      29.628270619540416,
+      30.62829262150815,
+      31.538957998204538,
+      32.36825118043627,
+      33.123443152915655,
+      33.81115520399333,
+      34.43741697905525,
+      35.00771934657828,
+      35.52706254035727,
+      36.0,
+      36.4,
+      36.8,
+      37.2,
+      37.6,
+      38.0,
+      38.5,
+      39.0,
+      39.5,
+      40.0,
+      40.5,
+      41.0,
+      41.5,
+      41.833333333333336,
+      42.166666666666664,
+      42.5,
+      43.434506338256966,
+      44.48345423685497,
+      45.66085844368509,
+      46.982449981371715,
+      48.46588632579177,
+      50.130987323486075,
+      52.0
+    ],
+    [
+      0.0,
+      0.681913065548588,
+      1.2543667466402975,
+      1.7349312548622022,
+      2.138356464954551,
+      2.4770246299013126,
+      2.7613304270579944,
+      3.0,
+      3.2,
+      3.4,
+      3.85580694681342,
+      4.360240253725637,
+      4.918487474180032,
+      5.53628957977987,
+      6.22,
+      6.72
+    ]
+  ],
+  "contacts": [
+    {
+      "at_nm": 0.0,
+      "face": "x-",
+      "kind": "ohmic",
+      "name": "source",
+      "window": [
+        null,
+        [
+          0.0,
+          3.0
+        ]
+      ]
+    },
+    {
+      "at_nm": 52.0,
+      "face": "x+",
+      "kind": "ohmic",
+      "name": "drain",
+      "window": [
+        null,
+        [
+          0.0,
+          3.0
+        ]
+      ]
+    },
+    {
+      "at_nm": 6.22,
+      "face": "y+",
+      "kind": "metal",
+      "name": "gate",
+      "region": "high_k",
+      "window": [
+        [
+          16.0,
+          36.0
+        ],
+        null
+      ],
+      "workfunction_V": -0.3792451610451853
+    },
+    {
+      "at_nm": 16.0,
+      "face": "x+",
+      "kind": "metal",
+      "name": "gate",
+      "region": "spacer_source",
+      "window": [
+        null,
+        [
+          6.22,
+          6.72
+        ]
+      ],
+      "workfunction_V": -0.3792451610451853
+    },
+    {
+      "at_nm": 36.0,
+      "face": "x-",
+      "kind": "metal",
+      "name": "gate",
+      "region": "spacer_drain",
+      "window": [
+        null,
+        [
+          6.22,
+          6.72
+        ]
+      ],
+      "workfunction_V": -0.3792451610451853
+    }
+  ],
+  "coordinate_system": "axisymmetric",
+  "doping": [],
+  "graph": null,
+  "materials": {
+    "Si": {
+      "vsat_n_cm_s": 7838589.839103297
+    },
+    "high_k": {
+      "eps": 22.0,
+      "kind": "dielectric"
+    },
+    "spacer": {
+      "eps": 9.5,
+      "kind": "dielectric"
+    }
+  },
+  "metadata": {
+    "architecture": "wire",
+    "channel_end_nm": 36.0,
+    "channel_start_nm": 16.0,
+    "description": "Effective model for public nanowire data. No stress or tunneling calibration.",
+    "diameter_nm": 6.0,
+    "fit_scope": "Four external numerical geometries at 300 K. Effective coefficients only.",
+    "gate_length_nm": 20.0,
+    "highk_nm": 2.82,
+    "il_nm": 0.4,
+    "parameters": {
+      "diameter_nm": 6.0,
+      "length_nm": 20.0,
+      "resolution": 1.0,
+      "workfunction_V": -0.3792451610451853
+    },
+    "polarity": "n",
+    "radial_gate_nm": 6.22,
+    "reference": "add66117c462e282263a5fc1de8eb959d16f1738",
+    "scope": "Explicit insulator and spacer cells. Forward-only asymmetric contacts. No strain, tunnelling or process calibration.",
+    "source": "https://github.com/sosapio/gaa-nanowire-bsimcmg",
+    "supply_V": 0.7
+  },
+  "model": {
+    "auger": true,
+    "driving": "electric",
+    "mobility": "doping",
+    "mu_n_scale": 0.5244609353953028,
+    "quantum": {
+      "alpha_n": 0.3,
+      "axes": "y",
+      "gamma_n": 2.2999999984010953,
+      "gamma_p": 0.0,
+      "mass_n": 0.26,
+      "mass_p": 0.49,
+      "method": "bqp",
+      "penetration_nm": 0.6595805076031543
+    },
+    "srh": true,
+    "statistics": "fermi",
+    "vsat": true
+  },
+  "name": "Cylindrical Si GAA NFET",
+  "regions": [
+    {
+      "bounds": [
+        [
+          0.0,
+          15.5
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "doping_cm3": 1.99999e+20,
+      "material": "Si",
+      "name": "Si_0"
+    },
+    {
+      "bounds": [
+        [
+          15.5,
+          16.0
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "doping_cm3": 9.9999e+19,
+      "material": "Si",
+      "name": "Si_1"
+    },
+    {
+      "bounds": [
+        [
+          16.0,
+          36.0
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "doping_cm3": -1000000000000000.0,
+      "material": "Si",
+      "name": "Si_2"
+    },
+    {
+      "bounds": [
+        [
+          36.0,
+          38.0
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "doping_cm3": 1.999e+18,
+      "material": "Si",
+      "name": "Si_3"
+    },
+    {
+      "bounds": [
+        [
+          38.0,
+          40.0
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "doping_cm3": 4.999e+18,
+      "material": "Si",
+      "name": "Si_4"
+    },
+    {
+      "bounds": [
+        [
+          40.0,
+          41.5
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "doping_cm3": 1.9999e+19,
+      "material": "Si",
+      "name": "Si_5"
+    },
+    {
+      "bounds": [
+        [
+          41.5,
+          42.5
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "doping_cm3": 9.9999e+19,
+      "material": "Si",
+      "name": "Si_6"
+    },
+    {
+      "bounds": [
+        [
+          42.5,
+          52.0
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "doping_cm3": 1.99999e+20,
+      "material": "Si",
+      "name": "Si_7"
+    },
+    {
+      "bounds": [
+        [
+          0.0,
+          12.0
+        ],
+        [
+          3.0,
+          6.72
+        ]
+      ],
+      "doping_cm3": 0.0,
+      "material": "SiO2",
+      "name": "outer_source"
+    },
+    {
+      "bounds": [
+        [
+          12.0,
+          16.0
+        ],
+        [
+          3.0,
+          6.72
+        ]
+      ],
+      "doping_cm3": 0.0,
+      "material": "spacer",
+      "name": "spacer_source"
+    },
+    {
+      "bounds": [
+        [
+          16.0,
+          36.0
+        ],
+        [
+          3.0,
+          3.4
+        ]
+      ],
+      "doping_cm3": 0.0,
+      "material": "SiO2",
+      "name": "interface"
+    },
+    {
+      "bounds": [
+        [
+          16.0,
+          36.0
+        ],
+        [
+          3.4,
+          6.22
+        ]
+      ],
+      "doping_cm3": 0.0,
+      "material": "high_k",
+      "name": "high_k"
+    },
+    {
+      "bounds": [
+        [
+          36.0,
+          40.0
+        ],
+        [
+          3.0,
+          6.72
+        ]
+      ],
+      "doping_cm3": 0.0,
+      "material": "spacer",
+      "name": "spacer_drain"
+    },
+    {
+      "bounds": [
+        [
+          40.0,
+          52.0
+        ],
+        [
+          3.0,
+          6.72
+        ]
+      ],
+      "doping_cm3": 0.0,
+      "material": "SiO2",
+      "name": "outer_drain"
+    }
+  ],
+  "schema": "torchtcad.device/1",
+  "sweep": {
+    "fixed": {
+      "drain": 0.7
+    },
+    "terminal": "gate",
+    "values": [
+      0.0,
+      0.049999999999999996,
+      0.09999999999999999,
+      0.15,
+      0.19999999999999998,
+      0.24999999999999997,
+      0.3,
+      0.35,
+      0.39999999999999997,
+      0.44999999999999996,
+      0.49999999999999994,
+      0.5499999999999999,
+      0.6,
+      0.6499999999999999,
+      0.7
+    ]
+  },
+  "temperature_K": 300.0,
+  "width_nm": 1000.0
+}
