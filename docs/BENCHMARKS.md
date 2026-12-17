@@ -1,5 +1,30 @@
 # Validation and reproduction
 
+## GAA3D release checks
+
+The 0.3.0 release candidate was exercised on Windows with an NVIDIA RTX 5880 Ada Generation (49,140 MiB), Python 3.14.2, NVRTC 12.9 and cuDSS 0.7.1. The following currents come from the four-terminal numerical example. The full mesh used 456,370 vertices and 2,592,483 tetrahedra. Source and backside were grounded. The gate was at 0 V and drain at 0.70 V.
+
+| Connected silicon | Id | Gate current | Backside current | Lateral current below the stack |
+|---|---:|---:|---:|---:|
+| DG and SRH, extra tunneling disabled | 33.198 pA | 0 A | −1.457 aA | 12.055 aA |
+| DG and SRH, local BTBT and gate exchange | 83.585 pA | −115.32 fA | −234.69 fA | 84.79 fA |
+
+The first solve used cold equilibrium and bias continuation. The second used the stored fields to initialize a new coupled solve. Their initial conditions and runtime scopes differ. The [regression script](../benchmarks/check_gaa3d.py) performs both and exports the signed currents.
+
+~~~console
+python benchmarks/check_gaa3d.py --grid control --backend cuda --out checks-small
+python benchmarks/check_gaa3d.py --grid full --backend cuda --out checks-large
+~~~
+
+The preceding reconstruction study also compared OFF current on five meshes. With both tunneling terms it changed from 104.20, 89.36, 88.05 and 84.77 pA to 83.58 pA as the grid was refined from 43,626 to 2,592,483 elements. The 0.70 V transfer curve of the isolated stack without tunneling had relative L2 error of about 7.72% against the digitized Sentaurus curve. The full device's OFF discrepancy was much larger. That plot gives roughly 21.75 pA. Original geometry, process profiles and tunneling settings were unavailable. No commercial solver was executed for these comparisons.
+
+At the nominal gate and drain bias, deactivating just the additional PTS implant while retaining connected silicon and no tunneling gave a drain current of 20.51 nA. Approximately 99.84% crossed the mid-channel plane below the three sheets. The backside reaction remained below 0.1 aA. The sensitivity depends on the assumed junction profiles.
+
+For a separate matched-backend test of the isolated stack, the 43,626-element grid used 23,606 free variables. Over 31 gate samples at drain 0.05 V, median times over three trials after initial warm-up were 137.21 s using CPU SuperLU and 2.88 s using CUDA cuDSS. The host was an Intel Xeon w3-2435, with six Numba threads and one OpenBLAS thread. Both paths used 144 linear solves. This is a comparison of those two implementations. Do not infer commercial solver speedups.
+
+See [GAA3D physics and limits](GAA3D.md) and [the three-sheet learning study](https://github.com/hyoseokp/SPLGTCAD/blob/v0.3.0/docs/STACKDG.md).
+
+
 Run the commands below at the root of a clean checkout with the distribution installed. The evidence bundle provides the original data under `validation/`. Unpack it in a separate directory for inspection. Some generation commands intentionally refuse to replace existing results. Separate fresh results from archived benchmarks. The original measurements span development snapshots. Manifests record the sources that actually generated them. The final wheel's source hash can differ.
 
 ```console

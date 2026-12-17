@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TorchTCAD | 3D GAA current paths</title>
+<style>
+:root{--ink:#122e45;--muted:#536b7d;--faint:#718693;--line:#dae4ea;--b:#f4f7f9;--teal:#00796e;--red:#b74031;--sans:'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.58;word-break:normal;background:#f4f7f9;font-variant-numeric:tabular-nums}
+main{max-width:1500px;padding:36px 4vw 48px;margin:auto}header,.bar,.row,.panehead,.btns,.factrow{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:18px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.6vw,38px);line-height:1.29;letter-spacing:-1.55px}h2{font-size:17px;letter-spacing:-.35px}h3{font-size:15px}.pre{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--teal);margin-bottom:8px}header p{color:var(--muted);margin-top:7px}
+.chips{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.chips span{border-radius:30px;background:#e6eef1;color:#37576b;padding:5px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;min-width:0}
+button,select,input{font:inherit;color:inherit;cursor:pointer}button,select{border:1px solid #d8e2e9;padding:7px 12px;border-radius:8px;font-weight:600;background:white;font-size:13px;transition:background .12s}button:hover,select:hover{background:#eff6fa}button.active{color:white;border-color:#173e53;background:#173e53}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #21a897;outline-offset:2px}
+input[type=checkbox]{accent-color:var(--teal)}.bar{flex-wrap:wrap;padding:12px 18px;margin-bottom:14px}.bar span{font-size:13px;color:var(--muted);font-weight:600}.bar .row,.btns{gap:6px;justify-content:flex-start;flex-wrap:wrap}.bar .row{gap:10px}.bar button{padding:6px 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr minmax(275px,.81fr);gap:14px;align-items:stretch}
+.panehead{min-height:60px;padding:12px 17px;border-bottom:1px solid #e5ecf0}.k{font-size:11px;color:var(--teal);margin-right:8px}.panehead select,.panehead button{padding:5px 8px;font-size:12px}.plot{height:clamp(445px,50vw,608px);position:relative;background:linear-gradient(180deg,#fafcfd,#f4f8fa)}.plot canvas{display:block;}#gl{width:100%;height:100%;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
+#spin{position:absolute;bottom:7px;left:8px;color:#668090;font-size:11px;pointer-events:none;padding:1px 6px;background:#f5fafccc;border-radius:4px}
+.controls{padding:12px 16px}.controls label{display:flex;align-items:center;font-size:12px;font-weight:600;gap:2px;cursor:pointer}.controls .btns,.toggles{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.toggles{margin-top:9px}.controls .btns button{font-size:12px;padding:5px 8px}
+#cutstage{display:flex;justify-content:center;align-items:center;padding:14px;gap:12px}
+#slice{max-width:76%;max-height:100%;outline:1px solid #d5e0e7;cursor:crosshair;object-fit:contain;width:auto;height:auto;aspect-ratio:360/950}
+#cbar{display:block;height:58%;width:12px;flex:none;border:1px solid #092c4622;border-radius:3px}
+#ticks{position:relative;height:58%;width:42px;font-size:11px;color:#456174}
+#ticks div{position:absolute;transform:translateY(-50%);white-space:nowrap}
+#tip{position:absolute;font-size:12px;line-height:1.65;background:#112f43ef;border-radius:6px;padding:7px 11px;pointer-events:none;color:white;max-width:94%;font-variant-numeric:tabular-nums;z-index:1}
+#sliceText{font-size:12px;color:var(--muted);line-height:1.6}.statpad{padding:13px 17px}.statpad+.statpad{border-top:1px solid #e2ebee}
+.statpad .muted,.muted{font-size:12px;color:var(--muted)}.large{font-size:32px;font-weight:650;letter-spacing:-1px;line-height:1.25;color:var(--teal);padding:4px 0 6px}.factrow{font-size:13px;gap:6px;margin:5px 0}.factrow span{color:var(--muted)}.factrow b{font-weight:600;white-space:nowrap}
+.minibar{background:#e7eef2;height:4px;margin:4px 0 10px;border-radius:7px}.minibar i{background:#058a7d;display:block;height:100%;border-radius:6px}.statpad h3{margin-bottom:8px}
+.note{font-size:13px;color:var(--muted);padding:12px 15px;background:#f2f7fa;border-radius:9px;line-height:1.65}.note strong{color:#203b50}
+.under{margin-top:14px;padding:20px 24px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}.layout p{font-size:13px;color:var(--muted);margin-top:6px}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding-top:13px;margin-top:13px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+footer{font-size:12px;color:#567183;margin-top:18px}a{color:#076d77;text-underline-offset:3px}#hash{word-break:break-all;color:#6d8994;font:11px Consolas,monospace;padding-top:8px}
+#bad{color:var(--red);word-break:break-word;padding:8px}#bad:empty{display:none}#waiting{padding:22px;font-weight:600;text-align:center}.silent{display:none!important}
+@media(max-width:1080px){main{padding:23px}.grid{grid-template-columns:1fr 1fr}#numbers{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}#numbers .panehead{grid-column:1/-1}.plot{height:540px}.chips{max-width:310px;justify-content:flex-end}}
+@media(max-width:690px){main{padding:20px 12px}.grid,.layout{grid-template-columns:1fr}.plot{height:495px}.bar,.row{align-items:flex-start;gap:8px}.bar{padding:12px}.bar .row{align-items:center}header{display:block}.chips{justify-content:flex-start;margin-top:10px;max-width:none}#numbers{display:block}.panehead{min-height:50px}.bar button{padding:6px 13px}#cases{max-width:100%}.under{padding:16px}h1{font-size:25px}.grid{gap:12px} .bar{gap:9px}}
+@media(max-width:380px){.plot{height:432px}#cutstage{gap:7px}.panehead{padding:10px}h2{font-size:15px}.panehead select{max-width:115px}h1{font-size:23px}}
+</style>
+</head>
+<body><main>
+
+<header><div><div class="pre">TORCHTCAD &nbsp; / &nbsp; DC TRANSPORT</div>
+<h1>Three-sheet gate-all-around transistor</h1>
+<p id="subtitle"></p></div><div class="chips"><span id="backend"></span><span id="tet"></span><span id="nodes"></span></div></header>
+<div class="panel" id="waiting">Reading device fields…</div><div id="bad" role="alert"></div>
+<div id="app" class="silent">
+<div class="bar panel"><div class="row"><label for="cases">Device</label><select id="cases" disabled></select></div><div class="row"><span>Gate</span><div class="btns" id="bias"></div></div><span id="vd"></span></div>
+<div class="grid">
+<section class="panel">
+<div class="panehead"><h2><span class="k">01</span>3D device</h2><select id="surface" aria-label="Surface field"><option value="mat">Material</option><option value="dop">Doping</option><option value="pot">Potential</option><option value="n">Electrons</option><option value="p">Holes</option></select></div>
+<div class="plot"><canvas id="gl" aria-label="Rotatable device"></canvas><div id="spin">Drag to rotate · scroll to zoom</div></div>
+<div class="controls"><div class="btns"><button id="home">Reset</button><button id="close">Zoom in</button><button id="end">End view</button></div>
+<div class="toggles"><label><input id="wire" type="checkbox">Mesh</label><label><input id="spacer" type="checkbox" checked>Spacers</label><label><input id="shell" type="checkbox">Gate oxide</label></div></div>
+</section>
+<section class="panel">
+<div class="panehead"><h2><span class="k">02</span>Section</h2><select id="quantity" aria-label="Section field"></select></div>
+<div class="plot" id="cutstage"><canvas id="slice" aria-label="Longitudinal section"></canvas><canvas id="cbar" width="1" height="256"></canvas><div id="ticks"></div><div id="tip" hidden></div></div>
+<div class="controls"><div class="btns"><button id="electro">Potential</button><button id="flow">Current</button><button id="density">Electrons</button></div><div id="sliceText"></div></div>
+</section>
+<section id="numbers" class="panel">
+<div class="panehead"><h2><span class="k">03</span>Current paths</h2><small>DC</small></div>
+<div class="statpad"><div class="muted">Drain current</div><div class="large" id="amp"></div><div id="term"></div></div>
+<div class="statpad"><h3>Mid-channel section</h3><div id="channels"></div><div class="muted">Bar lengths are relative to the largest absolute sheet current.</div></div>
+<div class="statpad"><h3>Conservation</h3><div id="check"></div><div class="muted">Positive into a terminal, or from drain to source at the cut.</div></div>
+<div class="statpad"><div class="note" id="info"></div></div>
+</section></div>
+<div class="panel under"><div class="layout">
+<div><h3>View the simulated volume</h3><p>The three silicon sheets share a source and drain. Toggle the dielectric shells to inspect the stack. Gate metal is an equipotential boundary. The longitudinal section passes through the center of the sheet width. Hover to sample the interpolated values.</p></div>
+<div><h3>Through current and terminal current</h3><p>Substrate current crossing the device laterally is distinct from current at the backside contact. The section balance includes the body and gate reactions on the drain side of the cut. Pair generation is reported in equivalent amperes and is already included in the solved state.</p></div>
+</div><div class="legend" id="keys"></div></div>
+<footer>Research model at 300 K. Display values are quantized. Use the saved fields and paths.csv for numerical analysis.<div id="hash"></div></footer>
+</div></main>
+<script>
+const store=__DATA_JSON__;
+const el=id=>document.getElementById(id),fmt=(a,n=3)=>a.toLocaleString('en-US',{maximumSignificantDigits:n});
+const names=['Si sheets','Source','Si substrate','Interface oxide','High-k','Spacers','Lower oxide','Drain'],cols=['#dd8a30','#bf4f33','#1a8c98','#d9ac57','#8161a6','#83a83c','#b2cada','#d96441'];
+el('subtitle').textContent='Gate length '+store.L+' nm · Sheet width '+store.W+' nm · Thickness '+store.H+' nm'
+el('backend').textContent=store.backend.toUpperCase()
+el('tet').textContent=store.cells.toLocaleString('en-US')+' tetrahedra'
+el('nodes').textContent=store.nodes.toLocaleString('en-US')+' nodes'
+el('slice').style.aspectRatio=store.n+'/'+store.h
+const record=()=>store.data[+el("cases").value],frame=()=>record().frames[frameIx];
+let frameIx=0,labels,curFrame,flights=0;
+const read64=async s=>new Response(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+function amp(x) {
+ if(x===0)return "0 A";
+ for(const [u,d] of [["A",1],["mA",1e-3],["µA",1e-6],["nA",1e-9],["pA",1e-12],["fA",1e-15],["aA",1e-18]])if(Math.abs(x)>=d)return (x<0?"−":"")+fmt(Math.abs(x/d),4)+" "+u;
+ return x.toExponential(2)+" A"
+}
+const row=(name,num)=>'<div class="factrow"><span>'+name+'</span><b>'+num+'</b></div>';
+
+function update(){
+ const r=frame().stats,c=r.I_A;
+ el('vd').textContent='Drain '+r.V.drain+' V · Source '+r.V.source+' V · Body '+r.V.body+' V';
+ el('amp').textContent=amp(c.drain);
+ el('term').innerHTML=row('Source',amp(c.source))+row('Gate',amp(c.gate))+row('Backside',amp(c.body));
+ const den=Math.max(1e-300,...r.sheet_A.map(Math.abs));
+ el('channels').innerHTML=[2,1,0].map(i=>row(['Lower sheet','Middle sheet','Upper sheet'][i],amp(r.sheet_A[i]))+'<div class="minibar"><i style="width:'+Math.abs(100*r.sheet_A[i]/den)+'%"></i></div>').join('')+row('Lateral substrate',amp(r.body_cut_A))+row('↳ Electrons',amp(r.body_n_A))+row('↳ Holes',amp(r.body_p_A));
+ el('check').innerHTML=row('Terminal imbalance',amp(r.kcl_A))+row('Section imbalance',amp(r.cut_error_A))+row('Pair generation × q',amp(r.pair_gen_A));
+ el('info').textContent=store.note
+}
+const canvas=el('gl'), gl=canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true});
+let program,unif,attrib,theta=-.58,elevation=.18,zoom=1,centre=-6.5,focus=false,sectionOnly=false,sequence='mat',verts=0;
+function shader(type,src){const h=gl.createShader(type);gl.shaderSource(h,src);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));return h}
+function bindMesh(source){
+ if(!gl)throw Error('Requires WebGL 2.');
+ const vertex=[
+ '#version 300 es','in vec4 xyz; in float amount;',
+ 'out vec3 pos;out float field;out float dop;',
+ 'uniform vec3 size;uniform vec3 eye;',
+ 'void main(){',
+ 'vec3 p=xyz.xyz-vec3('+Number(store.X/2).toFixed(8)+',eye.z,'+Number(store.Z/2).toFixed(8)+');',
+ 'float a=eye.x,b=eye.y,w=-sin(a)*p.x+cos(a)*p.z;',
+ 'pos=vec3(cos(a)*p.x+sin(a)*p.z,cos(b)*p.y-sin(b)*w,sin(b)*p.y+cos(b)*w);',
+ 'field=amount;dop=xyz.w;gl_Position=vec4(size*pos,1.);}'
+ ].join('\n');
+ const fragment=[
+ '#version 300 es','precision highp float;',
+ 'in vec3 pos;in float field;in float dop;out vec4 rgb;',
+ 'uniform vec3 tint; uniform int special; uniform sampler2D map;',
+ 'void main(){if(special==2){rgb=vec4(.03,.07,.1,.23);return;}',
+ 'vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));if(n.z<0.)n=-n;',
+ 'float l=.68+.36*max(0.,dot(n,normalize(vec3(-.38,.66,.62))))+.065*n.z;',
+ 'vec3 c=tint;',
+ 'if(special==1)c=texture(map,vec2(field,.5)).rgb;',
+ 'if(special==3)c=texture(map,vec2(field,.5)).rgb;',
+ 'rgb=vec4(clamp(l*c,0.,1.),1.);}'
+ ].join('\n');
+ program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ unif=id=>gl.getUniformLocation(program,id);
+ const xyz=gl.getAttribLocation(program,'xyz'),amount=gl.getAttribLocation(program,'amount');
+ const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+ for(const key of ['TEXTURE_WRAP_S','TEXTURE_WRAP_T'])gl.texParameteri(gl.TEXTURE_2D,gl[key],gl.CLAMP_TO_EDGE);
+ for(const key of ['TEXTURE_MIN_FILTER','TEXTURE_MAG_FILTER'])gl.texParameteri(gl.TEXTURE_2D,gl[key],gl.LINEAR);
+ gl.uniform1i(unif('map'),0);
+ function buffer(target,data){const h=gl.createBuffer();gl.bindBuffer(target,h);gl.bufferData(target,data,gl.STATIC_DRAW);return h}
+ let offset=0;
+ for(const o of store.skins){
+   o.vao=gl.createVertexArray();gl.bindVertexArray(o.vao);
+   buffer(gl.ARRAY_BUFFER,new Float32Array(source,offset,4*o.n));offset+=16*o.n;
+   gl.vertexAttribPointer(xyz,4,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(xyz);
+   o.field=buffer(gl.ARRAY_BUFFER,new Uint16Array(o.n));gl.vertexAttribPointer(amount,1,gl.UNSIGNED_SHORT,true,0,0);gl.enableVertexAttribArray(amount);
+   let f=new Uint32Array(source,offset,3*o.t);offset+=12*o.t;
+   o.face=buffer(gl.ELEMENT_ARRAY_BUFFER,f);
+   let e=new Uint32Array(f.length*2);
+   for(let i=0;i<f.length;i+=3){let a=f[i],b=f[i+1],c=f[i+2];e.set([a,b,b,c,c,a],i*2)}
+   o.wire=buffer(gl.ELEMENT_ARRAY_BUFFER,e);
+   o.i=verts;verts+=o.n
+ }
+ if(offset!==source.byteLength)throw Error("Triangle data mismatch");
+ gl.bindVertexArray(null)
+}
+function recolor(){
+ if(!program||!curFrame)return;
+ sequence=el('surface').value;
+ const field=['pot','n','p','dop'].indexOf(sequence);
+ const col=store.colors[sequence==='dop'?'div':'seq'];
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,256,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(col.flat()));
+ if(field>=0){
+   for(const o of store.skins){
+     gl.bindBuffer(gl.ARRAY_BUFFER,o.field);
+     const off=6*store.n*store.h+field*verts+o.i;
+     gl.bufferSubData(gl.ARRAY_BUFFER,0,curFrame.subarray(off,off+o.n));
+   }
+ }
+ paint()
+}
+function paint(){
+ if(!program)return;
+ const area=canvas.getBoundingClientRect(),scale=Math.min(devicePixelRatio||1,2);
+ let w=Math.round(area.width*scale),h=Math.round(area.height*scale);
+ if(!w||!h)return;
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ const sc=2*zoom*Math.min(w/(1.2*Math.hypot(store.X,store.Z)),h/(1.09*(focus?store.Y:store.Y-store.bottom)+store.Z*.2));
+ gl.uniform3f(unif('size'),sc/w,sc/h,-1/120);gl.uniform3f(unif('eye'),theta,elevation,centre);
+ const use=[true,!sectionOnly,!focus,el('shell').checked,el('shell').checked,el('spacer').checked,!focus,!sectionOnly];
+ const silicon=[0,1,2,7];
+ if(['n','p'].includes(sequence))for(const k of [3,4,5,6])use[k]=false;
+ for(const o of store.skins){
+   if(!use[o.k])continue;
+   gl.bindVertexArray(o.vao);
+   gl.uniform3fv(unif('tint'),[1,3,5].map(k=>parseInt(cols[o.k].slice(k,k+2),16)/255));
+   const mode=sequence==='mat'?0:sequence==='dop'?(silicon.includes(o.k)?1:0):3;
+   gl.uniform1i(unif('special'),mode);
+   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,2);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.face);gl.drawElements(gl.TRIANGLES,o.t*3,gl.UNSIGNED_INT,0);
+   gl.disable(gl.POLYGON_OFFSET_FILL);
+ }
+ if(el('wire').checked){
+   gl.depthMask(false);gl.uniform1i(unif('special'),2);
+   for(const o of store.skins)if(use[o.k]){
+     gl.bindVertexArray(o.vao);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.wire);
+     gl.drawElements(gl.LINES,o.t*6,gl.UNSIGNED_INT,0)
+   }
+   gl.depthMask(true)
+ }
+ gl.bindVertexArray(null)
+}
+function viewpoint(name){
+ focus=name!=='home';sectionOnly=name==='end';zoom=1;centre=focus?store.Y*.5:(store.Y+store.bottom)*.5;
+ theta=sectionOnly?-1.41:focus?-.42:-.39;elevation=sectionOnly?.04:.18;
+ el('shell').checked=sectionOnly;el('spacer').checked=!sectionOnly;
+ for(let id of ['home','close','end'])el(id).classList.toggle('active',name===id);
+ paint()
+}
+function rotate(){
+ let hold;
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);hold=[e.clientX,e.clientY,theta,elevation]};
+ canvas.onlostpointercapture=()=>hold=null;
+ canvas.onpointermove=e=>{if(!hold)return;theta=hold[2]+.009*(e.clientX-hold[0]);elevation=Math.max(-1.5,Math.min(1.5,hold[3]+.009*(e.clientY-hold[1])));paint()};
+ canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(4,Math.max(.65,zoom*Math.exp(-e.deltaY*.001)));paint()};
+ for(let id of ['home','close','end'])el(id).onclick=()=>viewpoint(id);
+ for(let id of ['wire','shell','spacer'])el(id).onchange=paint;
+ el('surface').onchange=()=>{
+   let key=['pot','n','p'].indexOf(el('surface').value);
+   if(el('surface').value==='dop')key=5;
+   if(key>=0)el('quantity').value=key;
+   recolor();slice()
+ };
+ window.addEventListener('resize',paint)
+}
+const powers=x=>String(x).split('').map(a=>a==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+a]).join('');
+function tick(v,key){
+ if([1,2,3].includes(key))return '10'+powers(Math.round(v));
+ if(key===5)return v===0?'0':(v>0?'+':'−')+'10'+powers(Math.round(13+Math.abs(v)));
+ return (+v.toFixed(2)).toFixed(key===0||key===4?2:1)
+}
+function real(x,key){
+ if(key===5)return Math.sign(x)*(10**Math.abs(x)-1)*1e13;
+ if([1,2,3].includes(key))return 10**x;
+ return x;
+}
+function lookup(q,index){
+ const val=curFrame[q*store.n*store.h+index];
+ const [lo,hi]=frame().limits[q];
+ return val?lo+(val-1)*(hi-lo)/65534:NaN
+}
+function slice(){
+ if(!curFrame)return;
+ const q=+el('quantity').value,c=el('slice'),ctx=c.getContext('2d');
+ const [key,name,unit,lo,hi,kind]=store.fields[q];
+ const colors=store.colors[kind];
+ const w=store.n,h=store.h;c.width=w;c.height=h;
+ const im=ctx.createImageData(w,h);
+ const fill=[[29,54,71],[230,238,240],[235,235,235],[216,228,238],[241,234,211],[220,216,231],[222,231,209],[209,224,228]];
+ const [l,u]=frame().limits[q];const m=(u-l)/65534;
+ for(let i=0;i<w*h;i++){
+   const v=curFrame[w*h*q+i];
+   let a=v?colors[Math.round(255*Math.max(0,Math.min(1,(l+(v-1)*m-lo)/(hi-lo))))]:fill[labels[i]];
+   im.data[4*i]=a[0];im.data[4*i+1]=a[1];im.data[4*i+2]=a[2];im.data[4*i+3]=255;
+ }
+ ctx.putImageData(im,0,0);
+ if(q===3){
+  for(const [x,y,angle] of frame().arrows){
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
+    ctx.moveTo(-8,0);ctx.lineTo(8,0);ctx.moveTo(3,4);ctx.lineTo(8,0);ctx.lineTo(3,-4);
+    ctx.strokeStyle='#122636bc';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore()
+  }
+ }
+ let bar=el('cbar').getContext('2d'),a=bar.createImageData(1,256);
+ for(let k=0;k<256;k++){a.data.set(colors[255-k],4*k);a.data[4*k+3]=255}
+ bar.putImageData(a,0,0);
+ const ticks=[[-.6,0,.5,1,1.5],[5,9,13,17,21],[5,9,13,17,20],[-12,-6,0,5,10],[-.3,-.15,0,.15,.3],[-7,-4,0,4,7]][q];
+ el('ticks').innerHTML=ticks.map(v=>'<div style="top:'+100*(hi-v)/(hi-lo)+'%">'+tick(v,q)+'</div>').join('');
+
+ const info=q===3?'Arrows show projected conventional current above 10⁻⁵ of the peak.':q===0?'Dark gaps indicate gate boundary slots.':q===5?'Blue indicates p-type, red indicates n-type.':'Colored contours are restricted to Si.';
+ el('sliceText').textContent=unit+' · '+info;
+ for(const [i,id] of [[0,'electro'],[3,'flow'],[1,'density']])el(id).classList.toggle('active',i===q)
+}
+function hover(e){
+ const r=el('slice').getBoundingClientRect();
+ const x=Math.max(0,Math.min(store.n-1,Math.floor((e.clientX-r.left)*store.n/r.width)));
+ const y=Math.max(0,Math.min(store.h-1,Math.floor((e.clientY-r.top)*store.h/r.height)));
+ const i=store.n*y+x,q=+el('quantity').value,name=store.fields[q][1],unit=store.fields[q][2];
+ const k=labels[i]-1;
+ let region=k<0?'Gate slot':(k===1&&x>=store.n/2)?'Drain':names[k];
+ let val=real(lookup(q,i),q);
+ const t=el('tip');
+ t.textContent=region+' · x '+((x+.5)*store.X/store.n).toFixed(2)+' nm · y '+(store.Y-(y+.5)*(store.Y-store.bottom)/store.h).toFixed(2)+' nm';
+ if(isFinite(val)){const a=document.createElement('div');a.textContent=name+' '+(q===4||q===0?val.toFixed(4):val.toExponential(2))+' '+unit;t.append(a)}
+ t.hidden=false;
+ if(y>store.h/2){t.style.bottom='auto';t.style.top='8px'}else{t.style.top='auto';t.style.bottom='8px'}
+}
+function handle(e){el('bad').textContent='Display error · '+String(e);console.error(e)}
+async function render(ix){
+ const token=++flights;
+ frameIx=ix;
+ const f=frame();
+ if(!f.packet)f.packet=new Uint16Array(await read64(f.binary));
+ if(token!==flights)return;
+ curFrame=f.packet;
+ if(curFrame.length!==6*store.n*store.h+4*verts)throw Error('Incorrect field length');
+ el('bias').querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('active',ix===j);b.setAttribute('aria-pressed',String(ix===j))});
+ el('tip').hidden=true;update();recolor();slice();
+ document.body.dataset.active=record().label+'_'+f.Vg.toFixed(2)
+}
+async function setCase(){
+ el('bias').innerHTML='';
+ record().frames.forEach((f,i)=>{
+   const b=document.createElement('button')
+   b.textContent=Number(f.Vg.toPrecision(6)).toString()+' V'
+   if(record().frames.some(o=>o.stats.V.drain!==f.stats.V.drain))b.textContent+=' · Vd '+f.stats.V.drain
+   b.onclick=()=>render(i).catch(handle)
+   el('bias').append(b)
+ });
+ await render(Math.min(frameIx,record().frames.length-1))
+}
+async function start(){
+ labels=new Uint8Array(await read64(store.mask));
+ if(labels.length!==store.n*store.h)throw Error('Material data mismatch');
+ el('quantity').innerHTML=store.fields.map((f,i)=>'<option value="'+i+'">'+f[1]+' ('+f[2]+')</option>').join('');
+ el('keys').innerHTML=[1,7,0,5,3,4,2,6].map(i=>'<span><i style="background:'+cols[i]+'"></i>'+names[i]+'</span>').join('');
+ el('cases').innerHTML=store.data.map((x,i)=>'<option value="'+i+'">'+x.label+'</option>').join('');
+ el('cases').onchange=()=>setCase().catch(handle);
+ el('quantity').onchange=slice;el('slice').onpointermove=hover;el('slice').onpointerdown=hover;
+ el('slice').onpointerleave=()=>el("tip").hidden=true;
+ el('hash').textContent='Mesh SHA-256  '+store.meshID;
+ for(const [n,id] of [[0,'electro'],[3,'flow'],[1,'density']])el(id).onclick=()=>{el('quantity').value=n;slice()};
+ try{bindMesh(await read64(store.mesh));rotate()}catch(e){
+   verts=store.skins.reduce((t,m)=>t+m.n,0);program=null;
+   el('spin').textContent='WebGL 2 unavailable. Use the section panel.';
+ }
+ el('app').classList.remove('silent');el('waiting').remove();
+ viewpoint('home');await setCase();document.body.setAttribute('data-ready','true')
+}
+start().catch(handle)
+</script></body></html>

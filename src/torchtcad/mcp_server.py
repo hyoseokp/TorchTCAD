@@ -51,6 +51,7 @@ def example_device(
         "finfet",
         "gaa",
         "stack",
+        "gaa3d",
         "wire",
         "splg-gaa",
     ] = "gaa",
@@ -69,10 +70,13 @@ def solve_device(
     backend: Literal["cpu", "cuda"] = "cpu",
     frequencies_Hz: list[float] | None = None,
     learned: bool = False,
-    closure: Literal["current", "balanced", "sweep"] = "current",
+    closure: Literal["current", "balanced", "sweep", "stackdg", "stackdg-anchored"] = "current",
+    stack_guidance: Literal["none", "sweep", "ramp"] = "none",
 ) -> dict:
     """Solve a JSON device. Include up to four small-signal frequencies per DC point.
-    The current sign is positive into the device. A case with ok=false is unqualified.
+    GAA3D is DC only. Use an isolated coarse body for StackDG, a connected
+    body for leakage. Currents are positive into the device. A case with
+    ok=false is unqualified.
     """
     from .results import metadata, metrics
     from .solver import simulate
@@ -85,6 +89,7 @@ def solve_device(
         backend=backend,
         learned=learned,
         closure=closure,
+        stack_guidance=stack_guidance,
         frequencies=frequencies_Hz,
         keep_fields=False,
         max_nodes=150000,
@@ -143,8 +148,8 @@ def build():
         instructions=(
             "Inspect capabilities and example_device first. Use validate_device before solve_device. "
             "Lengths in nm, volume doping in cm^-3, bias in V and currents in A. "
-            "Require mesh and current balance checks and retain provenance. The learned GAA "
-            "model only covers a fixed synthetic 270-node design family. No foundry calibration is implied."
+            "Check mesh and current balance. Distinguish 270-node single-sheet operators from "
+            "isolated coarse StackDG. Use direct bulk gaa3d for leakage. No foundry calibration is implied."
         ),
     )
     for func in (

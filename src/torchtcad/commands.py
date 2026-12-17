@@ -20,6 +20,7 @@ TEMPLATES = (
     "double_gate",
     "gaa",
     "stack",
+    "gaa3d",
     "wire",
     "splg-gaa",
 )
@@ -42,20 +43,30 @@ def load_deck(arg):
 def _backend(child):
     child.add_argument("--backend", choices=["cpu", "cuda"], default="cpu")
     child.add_argument(
-        "--linear", choices=["auto", "superlu", "pardiso", "gmres", "cudss", "schur"], default="auto"
+        "--linear",
+        choices=["auto", "superlu", "pardiso", "gmres", "cudss", "schur"],
+        default="auto",
     )
     child.add_argument(
         "--ranks", nargs="+", help="Local cpu/cuda:0 or SSH-alias/cuda:0 for each subdomain"
     )
     child.add_argument("--split-axis", type=int, choices=(0, 1, 2), default=0)
     child.add_argument(
-        "--predictor", choices=["tangent", "secant", "extrapolate", "none"], default="tangent"
+        "--predictor", choices=["tangent", "secant", "extrapolate", "none"], default=None
     )
-    child.add_argument("--closure", choices=["current", "balanced", "sweep"], default="current")
-    child.add_argument("--learned", action="store_true", help="Use the bounded 270-node GAA closure")
+    child.add_argument(
+        "--closure",
+        choices=["current", "balanced", "sweep", "stackdg", "stackdg-anchored"],
+        default="current",
+    )
+    child.add_argument("--stack-guidance", choices=["none", "ramp", "sweep"], default="none")
+    child.add_argument("--learned", action="store_true", help="Use the named, bounded GAA closure")
 
 
 def register(commands):
+    from .gaa3d.command import register as register_stack
+
+    register_stack(commands)
     commands.add_parser("doctor", help="Check CPU, CUDA, cuDSS and optional modules")
     cert = commands.add_parser(
         "qualify", help="Compare the installed engine with independent DC and AC controls"
@@ -65,7 +76,9 @@ def register(commands):
         "inversion", help="Equilibrium silicon inversion-layer Schrödinger–Poisson reference"
     )
     inv.add_argument("--out", "-o", required=True)
-    inv.add_argument("--gate", type=float, nargs="+", dest="gate_V", default=[0.4, 0.6, 0.8, 1.0, 1.2])
+    inv.add_argument(
+        "--gate", type=float, nargs="+", dest="gate_V", default=[0.4, 0.6, 0.8, 1.0, 1.2]
+    )
     inv.add_argument("--intervals", type=int, default=640)
     inv.add_argument("--states", type=int, default=32)
     inv.add_argument("--eot-nm", type=float, default=1.5)
@@ -75,7 +88,9 @@ def register(commands):
     ex.add_argument("device", choices=TEMPLATES)
     ex.add_argument("--out", "-o")
     ex.add_argument("--parameters", type=json.loads, default={})
-    check = commands.add_parser("validate", help="Mesh, inspect geometry and report numerical unknowns")
+    check = commands.add_parser(
+        "validate", help="Mesh, inspect geometry and report numerical unknowns"
+    )
     check.add_argument("device")
     run = commands.add_parser("run", help="Solve a built-in or JSON device")
     run.add_argument("device")
@@ -83,7 +98,9 @@ def register(commands):
     run.add_argument("--frequencies", type=float, nargs="+", help="Linearize at each DC point, Hz")
     run.add_argument("--sweep", type=json.loads, help="JSON bias list or sweep specification")
     run.add_argument("--no-fields", action="store_true")
-    run.add_argument("--strict", action="store_true", help="Stop immediately if quality checks fail")
+    run.add_argument(
+        "--strict", action="store_true", help="Stop immediately if quality checks fail"
+    )
     _backend(run)
     for action in ["refine", "compare"]:
         op = commands.add_parser(
@@ -102,7 +119,9 @@ def register(commands):
         op.add_argument("--rtol", type=float, default=0.02)
         op.add_argument("--current-atol-A", dest="current_atol_A", type=float, default=1.0e-17)
         op.add_argument("--charge-atol-C", dest="charge_atol_C", type=float, default=1.0e-22)
-        op.add_argument("--admittance-atol-S", dest="admittance_atol_S", type=float, default=1.0e-13)
+        op.add_argument(
+            "--admittance-atol-S", dest="admittance_atol_S", type=float, default=1.0e-13
+        )
     rep = commands.add_parser(
         "replay", help="Recalculate recorded DC and AC voltages and check agreement"
     )
@@ -115,12 +134,20 @@ def register(commands):
         c.add_argument("run_id", help="Run directory")
         if name == "export":
             c.add_argument("--out", "-o", required=True)
-            c.add_argument("--point", type=int, default=-1)
+            target = c.add_mutually_exclusive_group()
+            target.add_argument("--point", type=int, default=-1)
+            target.add_argument(
+                "--all-points",
+                action="store_true",
+                help="Include every saved GAA3D bias in the offline HTML viewer",
+            )
     b = commands.add_parser("batch", help="Generate a parameter dataset with resume")
     b.add_argument("manifest")
     b.add_argument("--devices", nargs="+", default=["cpu"], help="cpu, cuda:0 or SSH-alias/cuda:0")
     b.add_argument(
-        "--dynamic", action="store_true", help="Dispatch each case to the first free local or SSH rank"
+        "--dynamic",
+        action="store_true",
+        help="Dispatch each case to the first free local or SSH rank",
     )
     b.add_argument("--out", "-o", required=True)
     b.add_argument("--shards", type=int, default=1)
@@ -150,7 +177,9 @@ def register(commands):
         default=1.0,
         help="Required fraction of reference Ion for delay optimization",
     )
-    c.add_argument("--geometry-only", action="store_true", help="Keep the initial work function fixed")
+    c.add_argument(
+        "--geometry-only", action="store_true", help="Keep the initial work function fixed"
+    )
     c.add_argument("--closure", choices=["current", "balanced", "sweep"], default="current")
     c.add_argument(
         "--learned", action="store_true", help="Use the GAA correction in the adjoint loop only"
@@ -160,6 +189,7 @@ def register(commands):
     s.add_argument("--root", default="torchtcad-runs")
     s.add_argument("--open", action="store_true")
     return {
+        "gaa3d",
         "doctor",
         "qualify",
         "inversion",
@@ -310,7 +340,8 @@ def design_job(
                 gain > 0
                 if objective == "drive"
                 else (
-                    gain + 1 >= minimum_drive and optimized["delay_proxy_s"] < initial["delay_proxy_s"]
+                    gain + 1 >= minimum_drive
+                    and optimized["delay_proxy_s"] < initial["delay_proxy_s"]
                 )
             )
         ),
@@ -349,6 +380,10 @@ def dispatch(action, opts):
     from . import results
 
     a = argparse.Namespace(**opts)
+    if action == "gaa3d":
+        from .gaa3d.command import run
+
+        return run(a)
     if action == "doctor":
         return doctor()
     if action == "qualify":
@@ -399,11 +434,13 @@ def dispatch(action, opts):
             frequencies=a.frequencies,
             learned=a.learned or a.device == "splg-gaa",
             closure=a.closure,
+            stack_guidance=a.stack_guidance,
             keep_fields=not a.no_fields,
             strict=a.strict,
             split_axis=a.split_axis,
             ranks=a.ranks or (),
-            predictor=a.predictor,
+            predictor=a.predictor
+            or ("extrapolate" if d.metadata.get("architecture") == "gaa3d" else "tangent"),
         )
         root = r.save(a.out)
         return dict(
@@ -436,12 +473,18 @@ def dispatch(action, opts):
         r = results.load(a.run_id)
         if Path(a.out).exists():
             raise FileExistsError(a.out)
+        if a.all_points and not a.out.endswith(".html"):
+            raise ValueError("Use --all-points with GAA3D .html export")
         if a.out.endswith(".vtu"):
             results.export_vtu(r, a.out, a.point)
+        elif a.out.endswith(".html"):
+            from .gaa3d.snapshot import export_html
+
+            export_html(r, a.out, None if a.all_points else a.point)
         elif a.out.endswith((".hdf5", ".h5")):
             results.export_hdf5(r, a.out)
         else:
-            raise ValueError("Use a .vtu or .h5 file")
+            raise ValueError("Use .vtu, .h5 or .html (GAA3D)")
         return dict(ok=True, output=a.out)
     if action == "batch":
         from .dataset import batch

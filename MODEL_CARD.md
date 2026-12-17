@@ -1,8 +1,21 @@
 # TorchTCAD · physical scope and learned operators
 
-The general engine solves coupled drift–diffusion in one, two or three dimensions. See [physics and discretization](docs/PHYSICS.md) for the assumptions, signs and contact models. The general engine requires no learned components. This release contains two separate families of numerical corrections.
+The general engine solves coupled drift–diffusion in one, two or three dimensions. See [physics and discretization](docs/PHYSICS.md) for the assumptions, signs and contact models. The general engine requires no learned components. This release contains three separate families of numerical corrections.
 
-## SPLGTCAD · GAA
+## StackDG for three-sheet quantum drift–diffusion
+
+The isolated three-sheet family uses a different device and grid from the original rectangular single-sheet operators. At 300 K, vary length from 10.75 to 13.25 nm, width from 13.25 to 16.75 nm, and thickness from 4.5 to 5.5 nm. Use grounded source and body, gate 0 to 1.5 V and drain 0.05 or 0.70 V. Direct high-resolution solves require no weights. Connected substrate or tunneling configurations reject learned corrections.
+
+| Operator | Fitting data | File SHA-256 |
+|---|---|---|
+| stackdg | 11 geometries × 13 points on a 36,987-node reference | `c259d20526b333338795837ca8441ba9fbd2d8f37fe06883bdd6e4272857a2c8` |
+| stackdg-anchored | Same model plus 13 nominal 456,370-node reference samples for the intercept | `9a0bea3a0649653811e81f5857287025ccc5310123a31febd1c0a4039e021569` |
+
+Both use low-drain simulated current and charge. The later intercept fit is exploratory. Training and benchmark examples do not provide a guarantee of manufactured-device accuracy. On the two held-out shapes, the anchored 31-point current MARE was 1.98% to 3.56% across the two drain voltages. Worst OFF deviation was 17.58%. A geometry-only correction sometimes increased high-drain error.
+
+See [the method and controls](https://github.com/hyoseokp/SPLGTCAD/blob/v0.3.0/docs/STACKDG.md).
+
+## SPLGTCAD · single-sheet GAA
 
 The 3D operator takes a vector of four physical coordinates. A tanh network produces seven bounded log multipliers. Geometry-dependent basis functions weight longitudinal and transverse electrostatics, transport near source and drain, channel transport and Robin gate capacitance. Exponentiation preserves positive couplings. Each face supplies one flux and opposite endpoint contributions. No multiplier is fitted to the drain current after solving.
 

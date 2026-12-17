@@ -1,11 +1,11 @@
 # TorchTCAD
 
 [![Check installed packages](https://github.com/hyoseokp/TorchTCAD/actions/workflows/test.yml/badge.svg)](https://github.com/hyoseokp/TorchTCAD/actions/workflows/test.yml)
-[Install](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/install.txt) · [Release files](https://github.com/hyoseokp/TorchTCAD/releases) · [Agent guide](AGENTS.md) · [MCP setup](docs/AGENT_QUICKSTART.md) · [Citation](CITATION.cff) · [SPLGTCAD](https://github.com/hyoseokp/SPLGTCAD)
+[Install](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/install.txt) · [Release files](https://github.com/hyoseokp/TorchTCAD/releases) · [Agent guide](AGENTS.md) · [MCP setup](docs/AGENT_QUICKSTART.md) · [Citation](CITATION.cff) · [SPLGTCAD](https://github.com/hyoseokp/SPLGTCAD)
 
 **TorchTCAD** solves semiconductor device equations on CPU and NVIDIA CUDA. Define a geometry, generate a mesh, run DC and AC sweeps, inspect fields and verify the result from Python, a terminal or the local workbench.
 
-**0.2.0 · alpha research release.** Validate the physical model and mesh independently for your process. The templates are illustrative. No proprietary PDK or commercial solver is required.
+**0.3.0 · alpha research release.** Validate the physical model and mesh independently for your process. The templates are illustrative. No proprietary PDK or commercial solver is required.
 
 ![TorchTCAD Studio with a three-dimensional nanosheet and a saved current sweep](docs/images/TorchTCAD_Studio.png)
 
@@ -14,7 +14,7 @@
 Use a clean Python 3.10 or later environment. This command checks the SHA-256 of each project wheel. It resolves third-party dependencies with pip.
 
 ~~~console
-python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/install.txt
+python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/install.txt
 torchtcad capabilities
 torchtcad qualify
 torchtcad run gaa --strict --frequencies 1000000 -o my-gaa
@@ -22,9 +22,27 @@ torchtcad verify my-gaa
 torchtcad cite --format bibtex
 ~~~
 
-[Download the tested MCP configuration](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.2.0/mcp.github.json) for uvx or [read the CLI guide](docs/AGENT_QUICKSTART.md).
+[Download the tested MCP configuration](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/mcp.github.json) for uvx or [read the CLI guide](docs/AGENT_QUICKSTART.md).
 
 Start on CPU. For the workbench install `torchtcad[studio,io]` and run `torchtcad studio --open --port 0`. For NVIDIA CUDA install `torchtcad[cuda12]`, run `torchtcad doctor` and require both the CUDA and cuDSS checks to pass. For local MCP tools install `torchtcad[mcp]` and start `torchtcad mcp`. See the [agent instructions](AGENTS.md) for return codes, acceptance checks and provenance.
+
+## Three-sheet GAA devices
+
+The new [GAA3D workflow](docs/GAA3D.md) resolves the source, drain, three Si sheets, explicit dielectrics, spacers and substrate on one tetrahedral grid. Switch between a connected body and buried oxide. Inspect terminal and lateral substrate currents separately. Optional leakage models couple local Hurkx interband generation and WKB electron transfer to the same DC solution.
+
+~~~console
+torchtcad gaa3d --grid tiny --leakage both --drain 0.05 --gate 0 0.05 --fields -o stack-run
+torchtcad verify stack-run
+torchtcad export stack-run --all-points -o stack.html
+~~~
+
+Open stack.html to rotate the device, change bias and sample the central section. In Studio select **Full 3D GAA**. For a connected bulk device select the tunneling models and PTS doping. For an isolated body select a StackDG operator. Use the CLI for the full 2,592,483-element case.
+
+![GAA3D geometry, field and signed terminal currents](docs/images/gaa3d.png)
+
+[Download the offline GAA3D viewer](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/GAA3D.html) and open it locally. The file includes the simulated fields and works without a server.
+
+These DC research models have no process certification. The legacy stack, single-sheet, nanowire and AC examples remain available.
 
 ## Installing a source checkout
 
@@ -115,7 +133,7 @@ The base solver includes the frozen reference operators for its low-level API an
 ```console
 torchtcad refine gaa --resolutions 0.68 1 1.55 2.25 --backend cuda --rtol 0.02 -o grids
 torchtcad inverse --backend cuda --verify-resolution 2.25 -o design
-python -m pip install -r https://github.com/hyoseokp/SPLGTCAD/releases/download/v0.2.0/install.txt
+python -m pip install -r https://github.com/hyoseokp/SPLGTCAD/releases/download/v0.3.0/install.txt
 splgtcad info
 splgtcad check --backend cuda --closure balanced
 splgtcad solve --backend cuda --closure sweep --drain 0.35 --ac -o learned-ac
@@ -125,7 +143,7 @@ splgtcad inverse --backend cuda --closure balanced --objective delay --verify-re
 
 Refinement may exit with status 2 if one observable changes more than the stated tolerance. Review the per-terminal evidence. The inverse command uses a 270-node design grid by default and checks the selected endpoints with the correction disabled on a denser grid. The optional delay objective uses a static gate-charge change divided by drive current at fixed drain bias. It does not measure a circuit propagation delay.
 
-**Always check the [model card](MODEL_CARD.md) before choosing a learned operator.** These operators cover one synthetic 300 K n-channel GAA family with fixed area, total length and EOT. They reject devices outside their supported domain. The standalone 1D MOS-capacitor demonstration remains available through `torchtcad moscap` and `torchtcad check`.
+**Always check the [model card](MODEL_CARD.md) before choosing a learned operator.** The single-sheet operators cover one synthetic family with fixed area, total length and EOT. StackDG covers a separate isolated 300 K three-sheet family. They reject devices outside their supported domain. The standalone 1D MOS-capacitor demonstration remains available through `torchtcad moscap` and `torchtcad check`.
 
 ## Data generation example
 
@@ -133,7 +151,7 @@ The [geometry dataset guide](docs/GEOMETRY_DATA.md) describes 256 silicon GAA st
 
 ## Citation
 
-Park, Hyoseok (2026). *TorchTCAD*, version 0.2.0. [GitHub release](https://github.com/hyoseokp/TorchTCAD/releases/tag/v0.2.0). Use the [BibTeX entry](CITATION.bib) or the command line to record the release that produced your data.
+Park, Hyoseok (2026). *TorchTCAD*, version 0.3.0. [GitHub release](https://github.com/hyoseokp/TorchTCAD/releases/tag/v0.3.0). Use the [BibTeX entry](CITATION.bib) or the command line to record the release that produced your data.
 
 ## Verification and reuse
 

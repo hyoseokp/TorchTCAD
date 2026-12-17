@@ -145,3 +145,7 @@ The last input dimension is gate length, sheet height, signed underlap and gate 
 - `refine` expects a compact template or template name. For a custom device call `torchtcad.convergence.refinement` with a Python mesh factory. Specify `consecutive=2` to require the last two successive refinements to pass. The default comparison checks every terminal current and charge and every available Y entry with a mixed absolute and relative threshold.
 - `export` selects the named point for VTU. HDF5 contains the complete run. Inspect fields in ParaView with coordinates in nm. NPZ files use ordinary numeric arrays and load with pickle disabled.
 - A transfer curve needs a fixed drain voltage and distinct gate values. Threshold uses log interpolation at 100 nA per device. Subthreshold swing is a positive-slope linear fit over 1 pA to 1 nA requiring three or more points and a span above half a decade. Set these thresholds explicitly when comparing a different device width or measurement convention.
+
+## Full GAA and leakage
+
+Use [GAA3D](GAA3D.md) for DC examples on three shared-contact sheets. The connected and isolated substrate models are different from the earlier stack template.

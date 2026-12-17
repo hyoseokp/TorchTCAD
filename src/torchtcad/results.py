@@ -19,6 +19,7 @@ from .api import citation
 from .device import Device, canonical, dumpable
 from .metrics import metrics
 from .solver import Options, Result
+from .gaa3d.device import is_stack
 
 SCHEMA = "torchtcad.run/1"
 
@@ -27,8 +28,12 @@ SCHEMA = "torchtcad.run/1"
 def core_hash():
     root = Path(__file__).resolve().parent
     obj = hashlib.sha256()
-    for path in sorted(root.glob("*.py")):
-        obj.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
+    for path in sorted(root.rglob("*.py")):
+        obj.update(
+            path.relative_to(root).as_posix().encode()
+            + b"\0"
+            + path.read_bytes().replace(b"\r\n", b"\n")
+        )
     return obj.hexdigest()
 
 
@@ -158,6 +163,10 @@ def save(r, folder):
         )
         _write(root / "newton.json", r.steps)
         _savecsv(r, root)
+        if is_stack(r.device):
+            from .gaa3d.export import write_paths
+
+            write_paths(r, root / "paths.csv")
         np.savez_compressed(root / "fields.npz", **_arrays(r))
         manifest = dict(
             schema=SCHEMA,
@@ -178,6 +187,10 @@ def save(r, folder):
 def audit_records(raw, device):
     """Check the semantics of an archived solve in addition to its hashes."""
     opts = Options(**raw["options"])
+    if is_stack(device):
+        from .gaa3d.export import audit
+
+        audit(device, raw, opts)
     points = raw["points"]
     if not points or not isinstance(points, list):
         raise ValueError("Missing DC sweep")
@@ -246,7 +259,7 @@ def replay(folder, output, backend=None, *, rtol=1.0e-6):
         opts.update(backend=backend, linear="auto")
     if opts["linear"] == "schur":
         opts.update(linear="auto")
-    if opts["learned"]:
+    if opts["learned"] and not is_stack(old.device):
         from .splg import MODELS
 
         if old.stats.get("closure", {}).get("weights_sha256") != MODELS[opts["closure"]][2]:
@@ -291,12 +304,14 @@ def verify(folder):
     if not required <= doc["sha256"].keys():
         raise ValueError("Incomplete manifest")
     for key, sha in doc["sha256"].items():
-        if key not in required | {"ac.csv"} or hx(folder / key) != sha:
+        if key not in required | {"ac.csv", "paths.csv"} or hx(folder / key) != sha:
             raise ValueError("Integrity error: " + key)
     d = Device.load(folder / "device.json")
     r = json.loads((folder / "result.json").read_text(encoding="utf8"))
     if r.get("schema") != SCHEMA or d.id != doc["device_id"] or d.id != r["device_sha256"]:
         raise ValueError("Device mismatch")
+    if is_stack(d) != ("paths.csv" in doc["sha256"]):
+        raise ValueError("GAA3D current path table missing or unexpected")
     if bool(r["ac"]) != ("ac.csv" in doc["sha256"]):
         raise ValueError("AC file does not match result")
     if (
@@ -322,7 +337,9 @@ def load(folder):
     records = json.loads((folder / "newton.json").read_text(encoding="utf8"))
     fields = []
     with np.load(folder / "fields.npz", allow_pickle=False) as z:
-        if not np.array_equal(m.edges, z["edges"]) or not np.array_equal(m.points, z["coordinates_nm"]):
+        if not np.array_equal(m.edges, z["edges"]) or not np.array_equal(
+            m.points, z["coordinates_nm"]
+        ):
             raise ValueError("Mesh differs from stored geometry")
         if raw["field_names"]:
             f = {k: z[k] for k in raw["field_names"]}
@@ -369,9 +386,16 @@ def export_vtu(r, path, point=-1):
 
         for name, vec in vectors(m, r.fields[point]).items():
             pd[name] = np.pad(vec, ((0, 0), (0, 3 - m.dim)))
-    meshio.write_points_cells(
-        str(path), pts, [(label, m.cells[:, order])], point_data=pd, cell_data={"region_id": [m.region]}
-    )
+    cd = {"region_id": [m.region]}
+    cells = m.cells[:, order]
+    if is_stack(r.device):
+        from .gaa3d.export import tetrahedra, cell_current, electrodes
+
+        cells = tetrahedra(m)
+        pd["contact_id"] = electrodes(m)
+        if r.fields:
+            cd["J_cell_A_cm2"] = [cell_current(m, r.fields[point])]
+    meshio.write_points_cells(str(path), pts, [(label, cells)], point_data=pd, cell_data=cd)
 
 
 def export_hdf5(r, path):

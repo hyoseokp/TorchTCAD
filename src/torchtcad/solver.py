@@ -45,6 +45,7 @@ class Options:
     strict: bool = False
     refine_balance: bool = True
     max_nodes: int = 2_000_000
+    stack_guidance: str = "none"
 
     def __post_init__(self):
         if self.backend not in ("cpu", "cuda"):
@@ -66,7 +67,9 @@ class Options:
         ):
             if type(getattr(self, field_name)) != bool:
                 raise ValueError(f"{field_name} must be a boolean")
-        if self.closure not in ("current", "balanced", "sweep") or (
+        if self.stack_guidance not in ("none", "sweep", "ramp"):
+            raise ValueError("Expected stack_guidance none, sweep or ramp")
+        if self.closure not in ("current", "balanced", "sweep", "stackdg", "stackdg-anchored") or (
             self.closure != "current" and not self.learned
         ):
             raise ValueError("Use learned=True with a supported GAA closure")
@@ -131,6 +134,12 @@ class Result:
 
         return save(self, folder)
 
+    def export_html(self, path, point=-1):
+        """Export one GAA3D state, or all states with point=None, to an offline 3D viewer."""
+        from .gaa3d.snapshot import export_html
+
+        return export_html(self, path, point)
+
     def summary(self):
         return dict(
             device=self.device.name,
@@ -162,6 +171,16 @@ def _row_scale(matrix):
 
 
 class Simulation:
+    def __new__(cls, device, *args, **kwargs):
+        if cls is Simulation:
+            from .gaa3d.device import is_stack
+
+            if is_stack(device):
+                from .gaa3d.session import StackSimulation
+
+                return object.__new__(StackSimulation)
+        return object.__new__(cls)
+
     def __init__(
         self, device, options=None, *, mesh=None, models=(), extra_equation=None, ranks=(), **kwargs
     ):
@@ -171,6 +190,10 @@ class Simulation:
         )
         if isinstance(options, Options) and kwargs:
             raise TypeError("Supply Options or keyword settings")
+        if not getattr(self, "_is_gaa3d", False) and (
+            self.options.stack_guidance != "none" or self.options.closure.startswith("stackdg")
+        ):
+            raise ValueError("StackDG and stack_guidance require the gaa3d template")
         t = perf_counter()
         self.mesh = mesh if mesh is not None else self.device.mesh(max_nodes=self.options.max_nodes)
         self.op = Transport(self.device, self.mesh)
@@ -178,7 +201,9 @@ class Simulation:
         self.additional = None
         if self.device.model.get("statistics", "boltzmann") not in ("boltzmann", "fermi"):
             raise ValueError("Use boltzmann or fermi carrier statistics")
-        if self.device.model.get("statistics") == "fermi" or self.device.model.get("quantum") not in (
+        if self.device.model.get("statistics") == "fermi" or self.device.model.get(
+            "quantum"
+        ) not in (
             None,
             False,
             "off",
@@ -247,8 +272,10 @@ class Simulation:
             self._cuda = CudaTransport(self.op, self.linear)
             self.op.cuda = self._cuda
             self.stats.update(self._cuda.info)
-        self.result = Result(self.device, self.mesh, self.options, stats=self.stats, steps=self.history)
-        if self.options.learned:
+        self.result = Result(
+            self.device, self.mesh, self.options, stats=self.stats, steps=self.history
+        )
+        if self.options.learned and not getattr(self, "_is_gaa3d", False):
             from .splg import attach
 
             try:
@@ -430,7 +457,9 @@ class Simulation:
                     if score <= residual * (1.0 - 0.05 * factor):
                         break
                 if best is None or (best_merit >= residual * 1.1 and it > 0):
-                    raise NotConverged(f"No descent from residual {residual:.3g}, step {update:.3g}")
+                    raise NotConverged(
+                        f"No descent from residual {residual:.3g}, step {update:.3g}"
+                    )
                 z.x[:] = best.x
                 z.lo[:] = best.lo
             else:
@@ -443,7 +472,10 @@ class Simulation:
 
     def _log(self, z, kind, start, stats=None, error=None):
         item = dict(
-            kind=kind, voltage=z.bias.tolist(), time_s=perf_counter() - start, converged=error is None
+            kind=kind,
+            voltage=z.bias.tolist(),
+            time_s=perf_counter() - start,
+            converged=error is None,
         )
         if stats:
             item.update(stats)
@@ -558,7 +590,13 @@ class Simulation:
                 min(
                     opt.max_step_V,
                     inc
-                    * (1.7 if info["iterations"] <= 8 else 1.15 if info["iterations"] <= 15 else 0.65),
+                    * (
+                        1.7
+                        if info["iterations"] <= 8
+                        else 1.15
+                        if info["iterations"] <= 15
+                        else 0.65
+                    ),
                 ),
             )
         self._refine_balance()
@@ -630,12 +668,15 @@ class Simulation:
         )
         errI = balance / (float(np.abs(I).sum()) + 1.0e-300)
         accepted = bool(
-            balance <= self.options.current_atol_A + self.options.current_rtol * float(np.abs(I).sum())
+            balance
+            <= self.options.current_atol_A + self.options.current_rtol * float(np.abs(I).sum())
         )
         issues = []
         if not accepted:
             issues.append("DC terminal current imbalance")
-        if qimbalance > self.options.charge_atol_C + self.options.charge_rtol * float(np.abs(Qc).sum()):
+        if qimbalance > self.options.charge_atol_C + self.options.charge_rtol * float(
+            np.abs(Qc).sum()
+        ):
             issues.append("Global Gauss law imbalance")
         if not np.isfinite(I).all() or not np.isfinite(Qc).all():
             raise NotConverged("Nonfinite terminal value")
@@ -686,7 +727,8 @@ class Simulation:
                     mag = np.hypot(row["G_S"], row["B_S"]).max()
                     allowed = self.options.ac_atol_S + self.options.ac_rtol * mag
                     row["accepted"] = bool(
-                        max(row["kcl_S"], row["gauge_S"]) <= allowed and row["backward_error"] <= 1.0e-7
+                        max(row["kcl_S"], row["gauge_S"]) <= allowed
+                        and row["backward_error"] <= 1.0e-7
                     )
                     if not row["accepted"]:
                         rec["accepted"] = False

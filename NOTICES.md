@@ -13,3 +13,7 @@ The optional [nanowire study](docs/NANOWIRE.md) compares an independently constr
 ## Scientific references
 
 Descriptions and numerical references are linked in [Numerical formulation](docs/PHYSICS.md) and [Benchmark reproduction](docs/BENCHMARKS.md). Independent DEVSIM checks call the separately installed public solver. No commercial TCAD executable or licensed process design kit was used. AI tools assisted with implementation, numerical tests and documentation.
+
+## GAA3D
+
+The stack generator, coupling laws and two new fitted matrices are original project work. The [model notes](docs/GAA3D.md) identify the physics references and assumptions. The distribution contains no commercial solver input files.

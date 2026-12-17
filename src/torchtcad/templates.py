@@ -275,6 +275,9 @@ def example(name="gaa", **kwargs):
         from .nanowire import wire
 
         dev = wire(**kwargs)
+    elif name == "gaa3d":
+        from .gaa3d.device import template
+        dev=template(**kwargs)
     elif name == "stack":
         from .stack import nanosheet_stack
 

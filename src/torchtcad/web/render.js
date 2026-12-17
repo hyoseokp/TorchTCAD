@@ -95,6 +95,9 @@ const fieldLabel = {
   band_correction_p_V: 'Band shift p',
   Qn_V: 'Quantum n',
   Qp_V: 'Quantum p',
+  Si_field_V_cm: 'Si field (V/cm)',
+  BTBT_recombination_A: 'BTBT net (A)',
+  gate_e_transfer_A: 'Gate transfer (A)',
   trap_occupancy: 'Trap occupancy',
   J_A_cm2: 'Current |J|',
   Jn_A_cm2: 'Electron |Jₙ|',
@@ -129,7 +132,7 @@ function dataFor(v, state) {
     max = Math.max(0.01, Math.abs(min), Math.abs(max))
     min = -max
   }
-  const unit = key.endsWith('_A_cm2')
+  const unit = key.endsWith('_A')?'A':key==='Si_field_V_cm'?'V/cm':key.endsWith('_A_cm2')
     ? 'A/cm²'
     : key === 'E_V_m'
       ? 'V/m'
@@ -213,6 +216,8 @@ function drawScene() {
       ' ' +
       data.unit +
       '</span></div>'
+  } else if (arch === 'gaa3d'){
+    $('viewLegend').innerHTML=[['Source / drain','#c56342'],['Si sheets','#efad4c'],['Substrate','#258592'],['Spacer','#83ae59'],['Oxides','#b7c1d8']].map(([l,c])=>'<span><b class="swatch" style="background:'+c+'"></b>'+l+'</span>').join('')
   } else if (arch === 'wire') {
     $('viewLegend').innerHTML = [
       ['Si', colors.silicon],
@@ -367,7 +372,26 @@ function drawScene() {
       )
     }
   }
-  if (three && arch && v.metadata.template && !data && !view.grid && shape) {
+  if (three && arch==='gaa3d' && v.stack_surfaces){
+    const paints=['#efad4c','#c56342','#258592','#b7c1d8','#8093c7','#83ae59','#bed4db']
+    for(let k=0;k<v.stack_surfaces.length;k++){
+      if ((k===3 || k===4) && (!view.gate || data)) continue
+      if (k===5 && data) continue
+      if(data&&k===6&&view.field!=='phi_V')continue
+      for(const ids of v.stack_surfaces[k]){
+        const xyz=ids.map(i=>v.xyz_nm[i])
+        const col=data?valueColor(ids.reduce((s,i)=>s+data.a[i],0)/3,data.min,data.max):paints[k]
+        const alpha = k === 3 || k === 4 ? 0.08 : 1
+        face(xyz,col,view.grid?'#16375059':col,alpha)
+      }
+    }
+    const a=v.metadata.channel_start_nm,b=v.metadata.channel_end_nm
+    if(W>430&&H>240&&!data&&view.zoom<1.26){
+      label('Source',[a*.3,end[1],range[2]*.45],-61,-21,colors.source)
+      label('Drain',[b+.65*a,end[1],range[2]*.5],64,-25,colors.source)
+      label('Body',[.5*(a+b),origin[1]+3,.5*range[2]],70,8,'#258592')
+    }
+  } else if (three && arch && v.metadata.template && !data && !view.grid && shape) {
     const a = v.metadata.channel_start_nm,
       b = v.metadata.channel_end_nm
     const h = v.metadata.height_nm,

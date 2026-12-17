@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.3.0
+
+- Solve the GAA3D stack on CPU or CUDA with a connected or isolated silicon substrate, electron and hole DG, PTS doping, local Hurkx interband terms and direct electron tunneling.
+- Inspect current paths, record volume fields and export standalone HTML or VTU. Added the Full 3D GAA preset in Studio.
+- Added two verified StackDG checkpoints and optional fine-grid initialization. The existing single-sheet and stack templates retain their original behavior.
+
 ## 0.2.0
 
 First public distribution. The solver, the low-level operator implementation and its frozen numerical controls ship as torchtcad. The separate splgtcad package supplies the high-level design API, CLI and agent tools. The GitHub repositories provide reproduction code. This remains an alpha research tool.

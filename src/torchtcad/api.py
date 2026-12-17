@@ -53,6 +53,7 @@ def citation():
 
 def capabilities():
     """Return the scope and supported numerical domain without loading CUDA."""
+    from .gaa3d import details
     from .inverse import NAMES
     from .splg import MODEL_NAME, MODELS, RANGES, SHA256
 
@@ -64,6 +65,7 @@ def capabilities():
             "1D/2D/3D drift-diffusion",
             "axisymmetric finite volumes",
             "DC transistor I-V",
+            "three-sheet GAA3D DC, body and gate currents, local BTBT and StackDG",
             "multi-terminal small-signal AC and C-V",
             "density-gradient correction",
             "Bohm quantum potential",
@@ -88,9 +90,11 @@ def capabilities():
             "finfet",
             "gaa",
             "stack",
+            "gaa3d",
             "wire",
         ],
         "scope": "The input ranges and fixed sweep below apply only to the legacy moscap action. Use example and run for device TCAD.",
+        "gaa3d": details(),
         "gaa_model": {
             "model": MODEL_NAME,
             "weights_sha256": SHA256,

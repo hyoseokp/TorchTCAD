@@ -1,0 +1,18 @@
+{
+  "template": "gaa3d",
+  "parameters": {
+    "grid": "tiny",
+    "body": "bulk",
+    "leakage": "both"
+  },
+  "sweep": {
+    "terminal": "gate",
+    "fixed": {
+      "drain": 0.05
+    },
+    "values": [
+      0.0,
+      0.05
+    ]
+  }
+}

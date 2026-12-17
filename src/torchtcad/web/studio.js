@@ -68,6 +68,7 @@ const offline = !!window.TC_DEMO,
   }
 const titles = {
   stack: 'Stacked GAA',
+  gaa3d: 'Full 3D GAA',
   wire: 'Cylindrical GAA',
   gaa: 'GAA nanosheet',
   finfet: 'FinFET',
@@ -79,6 +80,7 @@ const titles = {
   custom: 'Custom deck',
 }
 const config = {
+  pts_cm3: ['PTS density / cm⁻³',''],
   length_nm: ['Gate length', 'nm'],
   width_nm: ['Sheet width', 'nm'],
   diameter_nm: ['Diameter', 'nm'],
@@ -114,6 +116,7 @@ const config = {
   fine: ['Fine mesh scale', ''],
 }
 const defaults = {
+  gaa3d: {length_nm:12, width_nm:15, height_nm:5, pts_cm3:6e18},
   wire: {
     length_nm: 20,
     diameter_nm: 6,
@@ -195,6 +198,9 @@ const defaults = {
 }
 const transfers = ['gaa', 'stack', 'planar', 'finfet', 'double_gate', 'wire']
 const initialInputs = (name) => {
+  if (name==='gaa3d') return {...defaults.gaa3d, body:'bulk', leakage:'off', grid:'tiny', stackOperator:'direct',
+    drain:.7,start:0,stop:.7,steps:3,ac:false,quantum:true,temp:300,vsat:false,fermi:false,learned:false,
+    variable:'length_nm',values:'11.5, 12, 12.5'}
   let t = transfers.includes(name)
   const limits = t
     ? [0, 0.7, 15]
@@ -423,7 +429,22 @@ function inspector() {
       '</select>'
     if (trans) content += sel('polarity', 'Polarity', { n: 'n-channel', p: 'p-channel' }, d.polarity)
     content += '</section>'
-    if (t === 'custom') {
+    if (t==='gaa3d') {
+      if(app.mode==='batch') content+=section('Parameter sweep','tiles',
+        sel('variable','Vary',{length_nm:'Gate length',width_nm:'Sheet width',height_nm:'Thickness'},d.variable)
+        +group(inp('values',d.values,'Values, comma separated',true)))
+      const learnedStack=d.body==='isolated'&&d.stackOperator!=='direct'
+      const grids={tiny:'Preview · 4,020',coarse:'Coarse · 8,759',intermediate:'Intermediate · 18,775',control:'Control · 36,987'}
+      content+=section('Three Si sheets','cube',group(inp('length_nm',d.length_nm)+inp('width_nm',d.width_nm)+inp('height_nm',d.height_nm))
+        +sel('body','Substrate',{bulk:'Connected',isolated:'Buried oxide'},d.body)
+        +(d.body==='bulk'?group(inp('pts_cm3',d.pts_cm3,null,true)):''))
+      content+=section('DC sweep','bolt',group(inp('start',d.start,'Gate start')+inp('stop',d.stop)+inp('steps',d.steps)+inp('drain',d.drain)))
+      content+=section('Transport','tune',
+        (d.body==='bulk'?sel('leakage','Tunneling',{off:'Off',gate:'Gate · WKB',btbt:'Interband · Hurkx',both:'Both mechanisms'},d.leakage)
+           :sel('stackOperator','Operator',{direct:'Direct DG',stackdg:'StackDG','stackdg-anchored':'StackDG · anchored'},d.stackOperator))
+        +(learnedStack?'<p class="hint">8,759 nodes · isolated Si. Vd = 0.05 or 0.70 V. Use the CLI for fine-grid guidance.</p>':sel('grid','Mesh nodes',grids,d.grid))
+        +'<p class="hint">DC · 300 K · electron and hole density gradients. The full 2,592,483-element grid is available via the CLI.</p>')
+    } else if (t === 'custom') {
       content +=
         '<section><h3>' +
         esc(app.custom.name || 'Imported deck') +
@@ -578,6 +599,18 @@ function request() {
       },
       frequencies_Hz: d.ac ? parseNumbers(d.freq) : null,
     }
+  if(t==='gaa3d'){
+    if(!Number.isInteger(d.steps)||d.steps<1||d.steps>401)throw Error('Use 1 to 401 bias points')
+    const use=d.body==='isolated'&&d.stackOperator!=='direct'
+    const sweep={terminal:'gate',fixed:{drain:d.drain},values:Array.from({length:d.steps},(_,i)=>Number((d.start+(d.stop-d.start)*i/Math.max(d.steps-1,1)).toPrecision(13)))}
+    const parameters={length_nm:d.length_nm,width_nm:d.width_nm,height_nm:d.height_nm,body:d.body,
+      grid:use?'coarse':d.grid,leakage:d.body==='bulk'?d.leakage:'off'}
+    if(d.body==='bulk') parameters.pts_cm3=d.pts_cm3
+    const req={kind:app.mode==='batch'?'batch':'sweep',label:titles[t],device:{template:t,parameters,sweep},
+       options:{backend:app.backend,predictor:'extrapolate',learned:use,closure:use?d.stackOperator:'current'}}
+    if(app.mode==='batch'){req.variable=d.variable;req.values=parseNumbers(d.values)}
+    return req
+  }
   const params = Object.fromEntries(Object.keys(defaults[t]).map((k) => [k, d[k]]))
   const trans = transfers.includes(t)
   if (trans) params.polarity = d.polarity
@@ -804,6 +837,9 @@ function onChange(e) {
   if (k === 'template') {
     app.template = f.value
     app.inputs = initialInputs(f.value)
+    view.gate = f.value !== 'gaa3d'
+    $('hideGate').classList.toggle('selected',!view.gate)
+    if (f.value === 'gaa3d') {view.yaw = -.42; view.pitch = .19}
     app.custom = null
     view.plane = '3d'
     view.field = 'device'
@@ -815,7 +851,7 @@ function onChange(e) {
     d[k] =
       f.type === 'checkbox'
         ? f.checked
-        : ['freq', 'variable', 'values', 'polarity', 'closure'].includes(k)
+        : ['freq','variable','values','polarity','closure','body','leakage','stackOperator','grid'].includes(k)
           ? f.value
           : Number(f.value)
     if (k === 'polarity') {
@@ -862,7 +898,7 @@ function onChange(e) {
       d.width_nm = 90 / d.height_nm
     }
   }
-  if (['template', 'polarity', 'ac', 'learned', 'variable'].includes(k) || app.inputs.learned)
+  if (['template','polarity','ac','learned','variable','body','stackOperator'].includes(k) || app.inputs.learned)
     inspector()
   if (app.mode === 'batch') {
     app.pending = true
@@ -1133,6 +1169,13 @@ function showMetrics() {
         kv(esc(capitalize(k)) + ' charge', format(p.Q_C[k], 'C'))
   }
   if (m?.issues?.length) text += '<p class="hint">' + esc(m.issues.join(' ')) + '</p>'
+  if(p.sheet_A){
+    text+='<h3>Current paths</h3>'
+    for(let i=0;i<3;i++)text+=kv(['Lower','Middle','Upper'][i]+' sheet',format(p.sheet_A[i],'A'))
+    text+=kv('Lateral substrate',format(p.body_cut_A,'A'))+kv('Body contact',format(p.I_A.body,'A'))+
+      kv('Gate exchange',format(p.I_A.gate,'A'))+kv('Pair generation × q',format(p.pair_gen_A,'A'))+
+      kv('Section imbalance',sci(p.cut_error_A,2)+' A')
+  }
   $('metrics').innerHTML = text
   $('checksTag').innerHTML = tag(s.ok ? 'Accepted' : 'Review', s.ok ? 'good' : 'warn')
   let q =
@@ -1340,6 +1383,10 @@ function result(data, id = null, variant = 'run') {
       learned: !!data.request.options?.learned,
       closure: data.request.options?.closure || 'current',
       ac: !!data.request.frequencies_Hz?.length,
+    }
+    if(t==='gaa3d'){
+      app.inputs.stackOperator=data.request.options?.learned?data.request.options.closure:'direct'
+      app.inputs.learned=false
     }
     if (spec?.values)
       Object.assign(app.inputs, {

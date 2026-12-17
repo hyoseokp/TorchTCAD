@@ -22,6 +22,7 @@ from .dataset import atomic
 from .device import Device, bias_points, canonical
 from .results import load, metrics, save, verify
 from .solver import Simulation
+from .gaa3d.device import is_stack
 
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "web"
@@ -59,8 +60,14 @@ def prepare(req):
     d = Device.from_dict(raw)
     if len(d.contacts) > 64 or len(d.regions) > 300:
         raise ValueError("Use the CLI for complex decks")
-    if d.graph and (len(d.graph["cells"]) > 150000 or len(d.graph["points_nm"]) > NODE_LIMIT):
+    if (
+        d.graph
+        and not is_stack(d)
+        and (len(d.graph["cells"]) > 150000 or len(d.graph["points_nm"]) > NODE_LIMIT)
+    ):
         raise ValueError("Use the CLI for large tetrahedral meshes")
+    if is_stack(d) and req.get("frequencies_Hz") is not None:
+        raise ValueError("GAA3D supports DC only")
     pts = bias_points(d)
     if len(pts) > 401 or any(abs(v) > 5 for p in pts for v in p.values()):
         raise ValueError("Studio limits: 401 points and 5 V")
@@ -75,6 +82,7 @@ def prepare(req):
         "linear",
         "learned",
         "closure",
+        "stack_guidance",
         "predictor",
         "strict",
         "start_step_V",
@@ -101,13 +109,24 @@ def visual(d, m):
         idx0[m.index.ravel()[mask]] = np.flatnonzero(mask)
         cs = tuple(k - 1 for k in m.index.shape)
         occupancy = np.zeros(cs, dtype=np.int8)
-        occupancy[np.unravel_index(idx0[m.cells[:, 0]], m.index.shape)] = 1
+        if is_stack(d):
+            # A signed orthoscheme need not start at the minimum corner.
+            corner = tuple(x.min(axis=1) for x in np.unravel_index(idx0[m.cells], m.index.shape))
+            occupancy[corner] = 1
+        else:
+            occupancy[np.unravel_index(idx0[m.cells[:, 0]], m.index.shape)] = 1
         cells = occupancy.ravel().tolist()
         if m.dim == 2:
             regions = np.full(cs, -1, int)
             regions[np.unravel_index(idx0[m.cells[:, 0]], m.index.shape)] = m.region
             cell_regions = regions.ravel().tolist()
+    surfaces = None
+    if is_stack(d):
+        from .gaa3d.tunneling import skin
+
+        surfaces = [skin(m.cells[m.region == code]).tolist() for code in range(7)]
     return dict(
+        stack_surfaces=surfaces,
         cell_regions=cell_regions,
         occupancy=cells,
         materials=[v["name"] for v in m.materials],
@@ -145,6 +164,9 @@ def fields(state):
             "Qp_V",
             "band_correction_n_V",
             "band_correction_p_V",
+            "BTBT_recombination_A",
+            "gate_e_transfer_A",
+            "Si_field_V_cm",
             "trap_occupancy",
         )
     }
@@ -244,7 +266,7 @@ def create_app(directory):
                 progress += 1
                 state(key, completed=progress, total=total, last=x)
 
-        with Simulation(dev, mesh=mesh, **req.get("options", {})) as sim:
+        with Simulation(dev, mesh=None if is_stack(dev) else mesh, **req.get("options", {})) as sim:
             result = sim.run(
                 frequencies=req.get("frequencies_Hz"),
                 progress=update,
@@ -277,7 +299,9 @@ def create_app(directory):
             child["device"].setdefault("parameters", {})[par] = float(value)
             try:
                 d, m = prepare(child)
-                with Simulation(d, mesh=m, **child.get("options", {})) as sim:
+                with Simulation(
+                    d, mesh=None if is_stack(d) else m, **child.get("options", {})
+                ) as sim:
                     r = sim.run(
                         frequencies=child.get("frequencies_Hz"), cancel=jobs[key]["cancel"].is_set
                     )
@@ -326,11 +350,16 @@ def create_app(directory):
                     raise ValueError("Unknown design option")
                 _limit(opts["maxiter"], 1, 35, "iterations")
                 _limit(opts["resolution"], 0.4, 1.5, "coarse resolution")
-                _limit(opts["verify_resolution"], opts["resolution"], 2.5, "verification resolution")
+                _limit(
+                    opts["verify_resolution"], opts["resolution"], 2.5, "verification resolution"
+                )
 
                 def progress(x):
                     state(
-                        key, completed=x.get("number", opts["maxiter"]), total=opts["maxiter"], last=x
+                        key,
+                        completed=x.get("number", opts["maxiter"]),
+                        total=opts["maxiter"],
+                        last=x,
                     )
 
                 report = design_job(
@@ -380,8 +409,9 @@ def create_app(directory):
             d, m = prepare(req)
             with Simulation(
                 d,
-                mesh=m,
+                mesh=None if is_stack(d) else m,
                 linear="superlu",
+                stack_guidance=req.get("options", {}).get("stack_guidance", "none"),
                 learned=bool(req.get("options", {}).get("learned")),
                 closure=req.get("options", {}).get("closure", "current"),
             ) as sim:
@@ -422,7 +452,11 @@ def create_app(directory):
     def history():
         items = []
         for path in root.iterdir():
-            if not re.fullmatch("[0-9a-f]{32}", path.name) or not path.is_dir() or path.is_symlink():
+            if (
+                not re.fullmatch("[0-9a-f]{32}", path.name)
+                or not path.is_dir()
+                or path.is_symlink()
+            ):
                 continue
             try:
                 with lock:
@@ -501,6 +535,9 @@ def create_app(directory):
                         "phi_V",
                         "Fn_V",
                         "Fp_V",
+                        "BTBT_recombination_A",
+                        "gate_e_transfer_A",
+                        "Si_field_V_cm",
                         "Qn_V",
                         "Qp_V",
                         "band_correction_n_V",
@@ -537,7 +574,9 @@ def create_app(directory):
                 if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(folder):
                     z.write(p, p.relative_to(folder).as_posix())
         return FileResponse(
-            target, filename="TorchTCAD-" + key[:8] + ".zip", background=BackgroundTask(target.unlink)
+            target,
+            filename="TorchTCAD-" + key[:8] + ".zip",
+            background=BackgroundTask(target.unlink),
         )
 
     @app.get("/api/demo/{name}")

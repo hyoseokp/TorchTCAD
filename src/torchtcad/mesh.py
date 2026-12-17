@@ -65,7 +65,8 @@ class Mesh:
             semiconductor_nodes=self.s,
             edges=self.nedges,
             cells=len(self.cells),
-            unknowns_before_contacts=self.n + 2 * self.s,
+            unknowns_before_contacts=self.n
+            + self.diagnostics.get("carrier_dofs_per_vertex", 2) * self.s,
             volume_nm3=float(self.volume.sum()),
             semiconductor_volume_nm3=float(self.active_volume.sum()),
             min_step_nm=float(self.length.min()),
@@ -169,7 +170,9 @@ def _cartesian(dev, props, limit):
             ax[d] = vals[np.r_[True, np.diff(vals) > 1.0e-7]]
     shape = tuple(map(len, ax))
     if math.prod(shape) > limit:
-        raise ValueError(f"Mesh envelope {math.prod(shape)} nodes exceeds the configured limit {limit}")
+        raise ValueError(
+            f"Mesh envelope {math.prod(shape)} nodes exceeds the configured limit {limit}"
+        )
     points = np.stack(np.meshgrid(*ax, indexing="ij"), -1).reshape(-1, dim)
     sh = np.array(shape) - 1
     cc = np.indices(sh).reshape(dim, -1).T
@@ -265,9 +268,9 @@ def assemble(dev, props, points, cells, rid, vol, eidx, g, patches, ax, index=No
     keys = [r.get("name") for r in dev.regions]
     if len(set(keys)) != len(keys) or any(not k for k in keys):
         raise ValueError("Region names must be nonempty and unique")
-    im = np.array([names.index(r["material"]) if r["material"] != "void" else -1 for r in dev.regions])[
-        rid
-    ]
+    im = np.array(
+        [names.index(r["material"]) if r["material"] != "void" else -1 for r in dev.regions]
+    )[rid]
     if (im < 0).any():
         raise ValueError("Void cannot be a mesh cell")
     semi = np.array([v["kind"] == "semiconductor" for v in props.values()])[im]
@@ -276,7 +279,9 @@ def assemble(dev, props, points, cells, rid, vol, eidx, g, patches, ax, index=No
     def scatter(v):
         if fractions is not None:
             return np.bincount(cells.ravel(), (v[:, None] * fractions).ravel(), minlength=n)
-        return np.bincount(cells.ravel(), np.repeat(v / cells.shape[1], cells.shape[1]), minlength=n)
+        return np.bincount(
+            cells.ravel(), np.repeat(v / cells.shape[1], cells.shape[1]), minlength=n
+        )
 
     volume = scatter(vol)
     sv = scatter(vol * semi)
@@ -306,7 +311,9 @@ def assemble(dev, props, points, cells, rid, vol, eidx, g, patches, ax, index=No
             from scipy.special import erfc
 
             d = "xyz".index(profile["axis"])
-            t = (points[:, d] - profile["center_nm"]) / finite(profile["width_nm"], "width_nm", True)
+            t = (points[:, d] - profile["center_nm"]) / finite(
+                profile["width_nm"], "width_nm", True
+            )
             if profile.get("direction", 1) < 0:
                 t = -t
             val = val * 0.5 * (erfc(-t) if kind == "erfc" else 1 + np.tanh(t))
@@ -429,6 +436,13 @@ def _audit(m):
 
 def build(device, max_nodes=2_000_000):
     dev = Device.from_dict(device) if isinstance(device, dict) else device
+    if isinstance(dev.graph, dict) and "generator" in dev.graph:
+        from .gaa3d.device import is_stack
+
+        if is_stack(dev):
+            from .gaa3d.geometry import mesh
+
+            return mesh(dev, max_nodes)
     props = dev.resolve_materials()
     if dev.coordinate_system not in ("cartesian", "axisymmetric"):
         raise ValueError("Unknown coordinate system")

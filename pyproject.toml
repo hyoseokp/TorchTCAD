@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "torchtcad"
-version = "0.2.0"
+version = "0.3.0"
 description = "CUDA semiconductor device simulation in 1D, 2D and 3D with DC and AC transport, GAA inverse design and learned coarse grids"
 requires-python = ">=3.10"
 readme = "PYPI.md"

@@ -46,4 +46,16 @@ This is **alpha research software**. Validate each model, contact and mesh for t
 
 ## Citation
 
-Park, Hyoseok (2026). *TorchTCAD*, version 0.2.0. [Software and citation metadata](https://github.com/hyoseokp/TorchTCAD/releases/tag/v0.2.0). Record the calculation inputs and version alongside the citation.
+Park, Hyoseok (2026). *TorchTCAD*, version 0.3.0. [Software and citation metadata](https://github.com/hyoseokp/TorchTCAD/releases/tag/v0.3.0). Record the calculation inputs and version alongside the citation.
+
+## Four-terminal 3D GAA
+
+Model three Si sheets and a connected substrate on a common tetrahedral grid. The optional local BTBT and direct electron gate tunneling laws enter the carrier balances. Inspect the signed gate, body and section currents and export a single-file 3D view.
+
+~~~console
+torchtcad gaa3d --leakage both --drain 0.05 --gate 0 0.05 --fields -o stack
+torchtcad verify stack
+torchtcad export stack --all-points -o stack.html
+~~~
+
+Use [the GAA3D guide](https://github.com/hyoseokp/TorchTCAD/blob/v0.3.0/docs/GAA3D.md) for parameter ranges, fields and restart commands. This family supports DC only. StackDG corrections require the separate isolated-body geometry and frozen input family.

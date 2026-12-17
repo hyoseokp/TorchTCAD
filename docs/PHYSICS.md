@@ -65,3 +65,7 @@ For context see the [QTCAD MOS capacitor example](https://docs.nanoacademic.com/
 ## Sensitivities
 
 For a scalar terminal observable \(g(x,\theta)\), the adjoint solves \(J^T\lambda=g_x^T\) and forms \(dg/d\theta=g_\theta-\lambda^TF_\theta\). The implicit derivative uses a sparse transpose solve. Partial parameter derivatives are computed by centered differences of assembled residuals and the direct terminal expression at fixed state. The perturbations recompute contacts and constitutive terms, including learned coefficients when selected. At a supported design boundary the difference is one-sided. A change of mesh connectivity invalidates this derivative. The supported adjoint is first order for built-in classical, statistical, density-gradient and Bohm models with ideal contacts. At equilibrium, carrier activities remain constant. The charge adjoint then uses Poisson plus the active band equations. See [the radial model](NANOWIRE.md) for the cylindrical area factors and the power-law quantum term.
+
+## Three-sheet substrate and tunneling
+
+See [GAA3D](GAA3D.md) for the signed local pair-generation term, oxide integration paths, terminal signs and checks on the connected and isolated silicon bodies.

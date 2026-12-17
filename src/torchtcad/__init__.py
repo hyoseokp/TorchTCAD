@@ -20,6 +20,9 @@ def __getattr__(name):
         from . import device
 
         return getattr(device, name)
+    if name in ("GAA3D","GateBarrier","Hurkx"):
+        from . import gaa3d
+        return getattr(gaa3d,name)
     if name == "example":
         from .templates import example
 
@@ -49,6 +52,9 @@ __all__ = [
     "Options",
     "NotConverged",
     "simulate",
+    "GAA3D",
+    "GateBarrier",
+    "Hurkx",
     "Device",
     "axis",
     "box",
