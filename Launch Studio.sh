@@ -12,13 +12,13 @@ if [ -z "${TORCHTCAD_PYTHON:-}" ]; then
         fi
     fi
     TORCHTCAD_PYTHON="$PWD/.studio-env/bin/python"
-    if [ ! -f .studio-env/.torchtcad-0.3.0 ]; then
+    if [ ! -f .studio-env/.torchtcad-0.4.0 ]; then
         extras="studio,io"
         if [ -z "${TORCHTCAD_CPU_ONLY:-}" ] && command -v nvidia-smi >/dev/null 2>&1; then
             extras="studio,io,cuda12"
         fi
         "$TORCHTCAD_PYTHON" -m pip install ".[$extras]"
-        touch .studio-env/.torchtcad-0.3.0
+        touch .studio-env/.torchtcad-0.4.0
     fi
 fi
 case "${1:-}" in

@@ -68,7 +68,7 @@ class StackSimulation(Guidance, LeakageTerms, DGSession):
             )
             self._cut = self._cut_indices()
             self._lower_right = (self.op.pin[:, 1] == self.op.terminals.index("body")) & (
-                self.mesh.points[:, 0] >= p.extension_nm + 0.5 * p.length_nm
+                self.mesh.points[:, 0] >= p.extension_nm + 0.5 * p.length_nm - 1e-10
             )
             if opt.stack_guidance != "none":
                 self.initialize_guide()
@@ -84,7 +84,8 @@ class StackSimulation(Guidance, LeakageTerms, DGSession):
         x, y, _ = m.points.T
         mid = p.extension_nm + 0.50 * p.length_nm
         i, j = m.edges.T
-        edge = np.flatnonzero(((x[i] < mid) != (x[j] < mid)) & (m.transport > 0))
+        left = x < mid - 1e-10
+        edge = np.flatnonzero((left[i] != left[j]) & (m.transport > 0))
         i, j = i[edge], j[edge]
         if not np.all(abs(y[i] - y[j]) < 1.0e-10):
             raise ArithmeticError("Invalid cut orientation")

@@ -190,6 +190,7 @@ def register(commands):
     s.add_argument("--open", action="store_true")
     return {
         "gaa3d",
+        "stack-design",
         "doctor",
         "qualify",
         "inversion",
@@ -380,6 +381,10 @@ def dispatch(action, opts):
     from . import results
 
     a = argparse.Namespace(**opts)
+    if action == "stack-design":
+        from .gaa3d.command import run_design
+
+        return run_design(a)
     if action == "gaa3d":
         from .gaa3d.command import run
 

@@ -5,6 +5,23 @@ from .device import GAA3D, GateBarrier, Hurkx
 __all__ = ["GAA3D", "GateBarrier", "Hurkx"]
 
 
+def verify_design(report, *, grid="control", backend="cpu", linear="auto", off_fraction=None):
+    """Re-solve both endpoints on the same finer, uncorrected DC mesh family."""
+    from .design import verify_design as verify
+
+    return verify(report, grid=grid, backend=backend, linear=linear, off_fraction=off_fraction)
+
+
+def refine_design(report, **options):
+    """Initialize and optimize on a finer grid using direct DD and DG adjoints."""
+    from .refinement import refine_design as refine
+
+    return refine(report, **options)
+
+
+__all__.extend(["verify_design", "refine_design"])
+
+
 def details():
     """Machine-readable envelope for full devices and learned operators."""
     from .device import LEAKAGE, LEVELS
@@ -38,6 +55,19 @@ def details():
             drain_V=[0.05, 0.7],
             coefficients=list(NAMES),
             guidance=["none", "sweep", "ramp"],
+        ),
+        adjoint=dict(
+            order=1,
+            variables=["length_nm", "width_nm", "height_nm"],
+            direct_controls="Active continuous inputs including dotted Hurkx and barrier parameters",
+            voltage_shifts_V=["gate_shift_V", "drain_shift_V", "source_shift_V", "body_shift_V"],
+            learned_controls="Three dimensions and gate_shift_V in the admitted bias window",
+            assumptions="Fixed topology, DC, converged state. Geometry and material residual partials use finite differences.",
+            terminals="GAA3D.gradients or torchtcad.torch.GAA3DLayer",
+            fields="torchtcad.torch.GAA3DFieldLayer",
+            inverse="GAA3D.inverse_design or stack-design",
+            verification="torchtcad.gaa3d.verify_design",
+            refinement="torchtcad.gaa3d.refine_design",
         ),
         observations="sheet_A (bottom to top), body_cut_A (lateral), terminal body current (back contact), gate exchange, generation and reaction diagnostics",
         scope="Numerical reconstruction. No foundry calibration, AC, nonlocal BTBT, gate hole or trap-assisted tunneling.",

@@ -13,7 +13,7 @@ The isolated three-sheet family uses a different device and grid from the origin
 
 Both use low-drain simulated current and charge. The later intercept fit is exploratory. Training and benchmark examples do not provide a guarantee of manufactured-device accuracy. On the two held-out shapes, the anchored 31-point current MARE was 1.98% to 3.56% across the two drain voltages. Worst OFF deviation was 17.58%. A geometry-only correction sometimes increased high-drain error.
 
-See [the method and controls](https://github.com/hyoseokp/SPLGTCAD/blob/v0.3.0/docs/STACKDG.md).
+See [the method and controls](https://github.com/hyoseokp/SPLGTCAD/blob/v0.4.0/docs/STACKDG.md).
 
 ## SPLGTCAD · single-sheet GAA
 
@@ -84,3 +84,7 @@ The default installation check compares the learned solution on one geometry aga
 ### Evidence
 
 See [raw reference errors](reproduce/accuracy_dual.json), [timings](reproduce/performance_dual.json) and [the report in Korean](reproduce/TorchTCAD_CUDA_ko.md). On a 32,768-device batch, the learned 32-interval sweep measured 23.42 ms on RTX 5880 Ada compared with 80.33 ms for classical CUDA at 128 intervals and 746.90 ms on a Xeon w3-2435 with 16 threads. The 20/40-interval CUDA extrapolation took 43.44 ms. These are warm medians, excluding training, setup, compilation and disk I/O. GPU transfers are included. These results concern this 1D benchmark only.
+
+## Three-sheet sensitivities
+
+The first-order DC adjoint includes geometry-dependent operator corrections at fixed checkpoint weights. It does not train the model, extend the published domain or differentiate changes in mesh connectivity. Inspect the [design study](docs/ADJOINT_RESULTS.md) for transfer to independent direct solutions. A small gradient discrepancy on one grid does not bound mesh or model error.

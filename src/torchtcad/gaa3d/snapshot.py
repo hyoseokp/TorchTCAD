@@ -16,6 +16,7 @@ import numpy as np
 from ..device import dumpable
 from .device import configuration
 from .export import cell_current
+from .geometry import _directions
 from .tunneling import skin
 
 
@@ -95,7 +96,7 @@ class Section:
         lo = axes[2][zlo]
         hi = axes[2][zlo + 1]
         zc = nodes[raw[:, 0], 2]
-        active = np.flatnonzero(zc == (hi if 0.5 * (lo + hi) < z else lo))
+        active = np.flatnonzero(zc == (hi if _directions(0.0, 0.5 * (lo + hi), p)[1] else lo))
         # A plane exactly on a vertical-leg orientation change can select
         # cells on both sides. Keep the unique interval with this min z.
         active = active[nodes[raw[active], 2].min(1) == lo]
@@ -117,9 +118,9 @@ class Section:
             dx.append((v - ax[a]) / (ax[a + 1] - ax[a]))
         by = 0.5 * (axes[1][base[1]] + axes[1][base[1] + 1])
         bz = 0.5 * (lo + hi)
-        negy = (np.mod(by, p.pitch_nm) > p.height_nm * 0.5 + p.il_nm + p.highk_nm) & (by >= 0)
+        negy, negz = _directions(by, bz, p)
         dx[1] = np.where(negy, 1.0 - dx[1], dx[1])
-        if bz < z:
+        if negz:
             dx[2] = 1.0 - dx[2]
         delta = np.column_stack(dx)
         order = np.argsort(-delta, axis=1)

@@ -22,7 +22,7 @@ At the nominal gate and drain bias, deactivating just the additional PTS implant
 
 For a separate matched-backend test of the isolated stack, the 43,626-element grid used 23,606 free variables. Over 31 gate samples at drain 0.05 V, median times over three trials after initial warm-up were 137.21 s using CPU SuperLU and 2.88 s using CUDA cuDSS. The host was an Intel Xeon w3-2435, with six Numba threads and one OpenBLAS thread. Both paths used 144 linear solves. This is a comparison of those two implementations. Do not infer commercial solver speedups.
 
-See [GAA3D physics and limits](GAA3D.md) and [the three-sheet learning study](https://github.com/hyoseokp/SPLGTCAD/blob/v0.3.0/docs/STACKDG.md).
+See [GAA3D physics and limits](GAA3D.md) and [the three-sheet learning study](https://github.com/hyoseokp/SPLGTCAD/blob/v0.4.0/docs/STACKDG.md).
 
 
 Run the commands below at the root of a clean checkout with the distribution installed. The evidence bundle provides the original data under `validation/`. Unpack it in a separate directory for inspection. Some generation commands intentionally refuse to replace existing results. Separate fresh results from archived benchmarks. The original measurements span development snapshots. Manifests record the sources that actually generated them. The final wheel's source hash can differ.

@@ -20,9 +20,9 @@ from . import __version__
 from .commands import design_job, load_deck
 from .dataset import atomic
 from .device import Device, bias_points, canonical
+from .gaa3d.device import is_stack
 from .results import load, metrics, save, verify
 from .solver import Simulation
-from .gaa3d.device import is_stack
 
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "web"
@@ -335,24 +335,46 @@ def create_app(directory):
             state(key, status="running")
             if task["kind"] == "design":
                 opts = req["inverse"]
-                if set(opts) - {
-                    "backend",
-                    "resolution",
-                    "verify_resolution",
-                    "leakage_fraction",
-                    "maxiter",
-                    "learned",
-                    "closure",
-                    "geometry_only",
-                    "objective",
-                    "minimum_drive",
-                }:
-                    raise ValueError("Unknown design option")
-                _limit(opts["maxiter"], 1, 35, "iterations")
-                _limit(opts["resolution"], 0.4, 1.5, "coarse resolution")
-                _limit(
-                    opts["verify_resolution"], opts["resolution"], 2.5, "verification resolution"
-                )
+                from .gaa3d.studio import stack_job
+
+                stack = opts.get("family") == "gaa3d"
+                if stack:
+                    allowed = {
+                        "family",
+                        "variant",
+                        "backend",
+                        "grid",
+                        "reference_grid",
+                        "maxiter",
+                        "length_nm",
+                        "width_nm",
+                        "height_nm",
+                        "leakage_fraction",
+                    }
+                    if set(opts) != allowed:
+                        raise ValueError("Invalid three-sheet design options")
+                else:
+                    if set(opts) - {
+                        "backend",
+                        "resolution",
+                        "verify_resolution",
+                        "leakage_fraction",
+                        "maxiter",
+                        "learned",
+                        "closure",
+                        "geometry_only",
+                        "objective",
+                        "minimum_drive",
+                    }:
+                        raise ValueError("Unknown design option")
+                    _limit(opts["maxiter"], 1, 35, "iterations")
+                    _limit(opts["resolution"], 0.4, 1.5, "coarse resolution")
+                    _limit(
+                        opts["verify_resolution"],
+                        opts["resolution"],
+                        2.5,
+                        "verification resolution",
+                    )
 
                 def progress(x):
                     state(
@@ -362,7 +384,8 @@ def create_app(directory):
                         last=x,
                     )
 
-                report = design_job(
+                launch = stack_job if stack else design_job
+                report = launch(
                     folder / "design", **opts, callback=progress, cancel=task["cancel"].is_set
                 )
                 data = dict(accepted=report["verified"])

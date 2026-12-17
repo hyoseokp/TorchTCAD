@@ -1,12 +1,12 @@
 # TorchTCAD
 
-> Python and CUDA semiconductor device simulation with finite-volume DD, small-signal AC, terminal adjoints and optional conservative learned operators. Research release 0.3.0.
+> Python and CUDA semiconductor device simulation with finite-volume DD, small-signal AC, terminal adjoints and optional conservative learned operators. Research release 0.4.0.
 
 ## Entry points
 
-- [Versioned installation](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/install.txt) with SHA-256 checks. Run `python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/install.txt`.
-- [MCP settings for uvx](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/mcp.github.json) use the same wheels and Python 3.12.
-- [BibTeX entry](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/CITATION.bib) and [CFF](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/CITATION.cff) are also available from the CLI.
+- [Versioned installation](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/install.txt) with SHA-256 checks. Run `python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/install.txt`.
+- [MCP settings for uvx](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/mcp.github.json) use the same wheels and Python 3.12.
+- [BibTeX entry](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/CITATION.bib) and [CFF](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/CITATION.cff) are also available from the CLI.
 - [Quick start](https://github.com/hyoseokp/TorchTCAD/blob/main/README.md) covers source installation, the GPU backend and minimal CPU examples.
 - [Agent guide](https://github.com/hyoseokp/TorchTCAD/blob/main/AGENTS.md) covers safe execution, recording provenance and checking results.
 - [Physics](https://github.com/hyoseokp/TorchTCAD/blob/main/docs/PHYSICS.md) explains equations, units and scope.
@@ -24,6 +24,8 @@ Install torchtcad for the device engine. The additional splgtcad command belongs
 
 Use the stdio MCP server through torchtcad mcp after installing its optional dependency. Request the live tool list. No web service is required.
 
-- [Three-sheet GAA3D](https://github.com/hyoseokp/TorchTCAD/blob/v0.3.0/docs/GAA3D.md)
+- [Three-sheet GAA3D](https://github.com/hyoseokp/TorchTCAD/blob/v0.4.0/docs/GAA3D.md)
 
 Call torchtcad capabilities and inspect gaa3d. Use example_device(name="gaa3d") or a template object with its parameters. Pass body="bulk" with leakage="off", "gate", "btbt" or "both" for substrate conduction and leakage. Save results to new directories. Keep I_A.body separate from body_cut_A. Use paths.csv to check the cut against all terminal reactions. For the 456,370-node mesh use the CLI, not MCP or Studio. A compact CPU example is `torchtcad gaa3d --leakage both --drain 0.05 --gate 0 --fields -o device`.
+- [Three-sheet adjoints](https://github.com/hyoseokp/TorchTCAD/blob/v0.4.0/docs/ADJOINT.md) include the stack_gradients and stack_inverse_design tools.
+- [Numerical design controls](https://github.com/hyoseokp/TorchTCAD/blob/v0.4.0/docs/ADJOINT_RESULTS.md) report mesh, derivative and optimization checks.

@@ -72,7 +72,8 @@ footer{font-size:12px;color:#567183;margin-top:18px}a{color:#076d77;text-underli
 const store=__DATA_JSON__;
 const el=id=>document.getElementById(id),fmt=(a,n=3)=>a.toLocaleString('en-US',{maximumSignificantDigits:n});
 const names=['Si sheets','Source','Si substrate','Interface oxide','High-k','Spacers','Lower oxide','Drain'],cols=['#dd8a30','#bf4f33','#1a8c98','#d9ac57','#8161a6','#83a83c','#b2cada','#d96441'];
-el('subtitle').textContent='Gate length '+store.L+' nm · Sheet width '+store.W+' nm · Thickness '+store.H+' nm'
+const nmLabel = v => Number(v.toFixed(5)) + ' nm'
+el('subtitle').textContent = 'Gate length ' + nmLabel(store.L) + ' · Sheet width ' + nmLabel(store.W) + ' · Thickness ' + nmLabel(store.H)
 el('backend').textContent=store.backend.toUpperCase()
 el('tet').textContent=store.cells.toLocaleString('en-US')+' tetrahedra'
 el('nodes').textContent=store.nodes.toLocaleString('en-US')+' nodes'

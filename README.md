@@ -1,11 +1,11 @@
 # TorchTCAD
 
 [![Check installed packages](https://github.com/hyoseokp/TorchTCAD/actions/workflows/test.yml/badge.svg)](https://github.com/hyoseokp/TorchTCAD/actions/workflows/test.yml)
-[Install](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/install.txt) · [Release files](https://github.com/hyoseokp/TorchTCAD/releases) · [Agent guide](AGENTS.md) · [MCP setup](docs/AGENT_QUICKSTART.md) · [Citation](CITATION.cff) · [SPLGTCAD](https://github.com/hyoseokp/SPLGTCAD)
+[Install](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/install.txt) · [Release files](https://github.com/hyoseokp/TorchTCAD/releases) · [Agent guide](AGENTS.md) · [MCP setup](docs/AGENT_QUICKSTART.md) · [Citation](CITATION.cff) · [SPLGTCAD](https://github.com/hyoseokp/SPLGTCAD)
 
 **TorchTCAD** solves semiconductor device equations on CPU and NVIDIA CUDA. Define a geometry, generate a mesh, run DC and AC sweeps, inspect fields and verify the result from Python, a terminal or the local workbench.
 
-**0.3.0 · alpha research release.** Validate the physical model and mesh independently for your process. The templates are illustrative. No proprietary PDK or commercial solver is required.
+**0.4.0 · alpha research release.** Validate the physical model and mesh independently for your process. The templates are illustrative. No proprietary PDK or commercial solver is required.
 
 ![TorchTCAD Studio with a three-dimensional nanosheet and a saved current sweep](docs/images/TorchTCAD_Studio.png)
 
@@ -14,7 +14,7 @@
 Use a clean Python 3.10 or later environment. This command checks the SHA-256 of each project wheel. It resolves third-party dependencies with pip.
 
 ~~~console
-python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/install.txt
+python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/install.txt
 torchtcad capabilities
 torchtcad qualify
 torchtcad run gaa --strict --frequencies 1000000 -o my-gaa
@@ -22,7 +22,7 @@ torchtcad verify my-gaa
 torchtcad cite --format bibtex
 ~~~
 
-[Download the tested MCP configuration](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/mcp.github.json) for uvx or [read the CLI guide](docs/AGENT_QUICKSTART.md).
+[Download the tested MCP configuration](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/mcp.github.json) for uvx or [read the CLI guide](docs/AGENT_QUICKSTART.md).
 
 Start on CPU. For the workbench install `torchtcad[studio,io]` and run `torchtcad studio --open --port 0`. For NVIDIA CUDA install `torchtcad[cuda12]`, run `torchtcad doctor` and require both the CUDA and cuDSS checks to pass. For local MCP tools install `torchtcad[mcp]` and start `torchtcad mcp`. See the [agent instructions](AGENTS.md) for return codes, acceptance checks and provenance.
 
@@ -40,9 +40,22 @@ Open stack.html to rotate the device, change bias and sample the central section
 
 ![GAA3D geometry, field and signed terminal currents](docs/images/gaa3d.png)
 
-[Download the offline GAA3D viewer](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/GAA3D.html) and open it locally. The file includes the simulated fields and works without a server.
+[Download the offline GAA3D viewer](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/GAA3D.html) and open it locally. The file includes the simulated fields and works without a server.
 
 These DC research models have no process certification. The legacy stack, single-sheet, nanowire and AC examples remain available.
+
+## Three-sheet adjoint design
+
+Differentiate current, charge and internal DC fields on a fixed mesh topology. The [design guide](docs/ADJOINT.md) covers PyTorch, gate leakage, body current, geometry gradients and independent verification. In Studio select **Inverse design** and choose a three-sheet family.
+
+~~~console
+torchtcad stack-design --gradients --grid tiny --leakage both -o sensitivity.json
+torchtcad stack-design --grid coarse --leakage both --backend cuda --reference-grid control -o design.json
+~~~
+
+[Compare designs offline](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/AdjointGAA.html) · [Numerical checks and limitations](docs/ADJOINT_RESULTS.md) · [Reproduction script](benchmarks/stack_adjoint.py)
+
+![Direct 3D sweeps of initial and refined geometries](docs/images/adjoint-curves.png)
 
 ## Installing a source checkout
 
@@ -133,7 +146,7 @@ The base solver includes the frozen reference operators for its low-level API an
 ```console
 torchtcad refine gaa --resolutions 0.68 1 1.55 2.25 --backend cuda --rtol 0.02 -o grids
 torchtcad inverse --backend cuda --verify-resolution 2.25 -o design
-python -m pip install -r https://github.com/hyoseokp/SPLGTCAD/releases/download/v0.3.0/install.txt
+python -m pip install -r https://github.com/hyoseokp/SPLGTCAD/releases/download/v0.4.0/install.txt
 splgtcad info
 splgtcad check --backend cuda --closure balanced
 splgtcad solve --backend cuda --closure sweep --drain 0.35 --ac -o learned-ac
@@ -151,7 +164,7 @@ The [geometry dataset guide](docs/GEOMETRY_DATA.md) describes 256 silicon GAA st
 
 ## Citation
 
-Park, Hyoseok (2026). *TorchTCAD*, version 0.3.0. [GitHub release](https://github.com/hyoseokp/TorchTCAD/releases/tag/v0.3.0). Use the [BibTeX entry](CITATION.bib) or the command line to record the release that produced your data.
+Park, Hyoseok (2026). *TorchTCAD*, version 0.4.0. [GitHub release](https://github.com/hyoseokp/TorchTCAD/releases/tag/v0.4.0). Use the [BibTeX entry](CITATION.bib) or the command line to record the release that produced your data.
 
 ## Verification and reuse
 

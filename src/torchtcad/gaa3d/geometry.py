@@ -121,6 +121,13 @@ def _mask(pts, p):
     return rid
 
 
+def _directions(y, z, p):
+    """Use a stable tie-break at symmetry planes for shape derivatives."""
+    half_y = p.height_nm * 0.5 + p.il_nm + p.highk_nm
+    half_z = p.width_nm * 0.5 + p.il_nm + p.highk_nm
+    return (np.mod(y, p.pitch_nm) > half_y + 1.0e-10) & (y >= 0), z < half_z - 1.0e-10
+
+
 def _build(p, X, Y, Z):
     nx, ny, nz = [len(q) for q in (X, Y, Z)]
     x, y, z = np.meshgrid(X, Y, Z, indexing="ij")
@@ -129,9 +136,7 @@ def _build(p, X, Y, Z):
     # Orient each interval consistently, including all four facet cuts of the sheet.
     yc = 0.5 * (Y[J] + Y[J + 1])
     zc = 0.5 * (Z[K] + Z[K + 1])
-    A = p.height_nm + 2 * (p.il_nm + p.highk_nm)
-    flipy = (np.mod(yc, p.pitch_nm) > A * 0.5) & (yc >= 0)
-    flipz = zc < Z[-1] * 0.5
+    flipy, flipz = _directions(yc, zc, p)
     base = (ix * ny + J + flipy) * nz + K + flipz
     delta = [
         ny * nz,

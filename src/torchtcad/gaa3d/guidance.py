@@ -9,6 +9,7 @@ import numpy as np
 from scipy.sparse import csr_matrix
 
 from ..solver import NotConverged, Simulation, State, _add
+from .geometry import _directions
 
 
 def weights(target, source, ns, p):
@@ -25,10 +26,7 @@ def weights(target, source, ns, p):
     y = 0.5 * (source.axes[1][lo[:, 1]] + source.axes[1][lo[:, 1] + 1])
     z = 0.5 * (source.axes[2][lo[:, 2]] + source.axes[2][lo[:, 2] + 1])
     neg = np.zeros_like(lo)
-    neg[:, 1] = (np.mod(y, p.pitch_nm) > (p.height_nm + 2 * (p.il_nm + p.highk_nm)) * 0.5) & (
-        y >= 0
-    )
-    neg[:, 2] = z < source.axes[2][-1] * 0.5
+    neg[:, 1], neg[:, 2] = _directions(y, z, p)
     w = np.where(neg, 1.0 - w, w)
     order = np.argsort(-w, axis=1)
     coord = lo + neg

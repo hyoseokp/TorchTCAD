@@ -1,6 +1,6 @@
 # Using TorchTCAD in an agent workflow
 
-Install the GitHub release with `python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/install.txt` in a new Python 3.10+ environment. For uvx, use the [versioned MCP configuration](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.3.0/mcp.github.json).
+Install the GitHub release with `python -m pip install -r https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/install.txt` in a new Python 3.10+ environment. For uvx, use the [versioned MCP configuration](https://github.com/hyoseokp/TorchTCAD/releases/download/v0.4.0/mcp.github.json).
 
 See [MCP client setup](docs/AGENT_QUICKSTART.md). Start with the installed package's `torchtcad capabilities` and `torchtcad doctor`. The former describes physics, operator domains and units. The latter compiles a small kernel and solves a test matrix when NVIDIA hardware is present. A CPU-only configuration can run the classical examples. Run `torchtcad qualify` on the selected backend to check independent DEVSIM controls.
 
@@ -31,3 +31,7 @@ Report `torchtcad cite`, weight SHA-256, device identity and source revision. No
 ## Three-sheet GAA
 
 Call torchtcad capabilities and inspect gaa3d. Use example_device(name="gaa3d") or a template object with its parameters. Pass body="bulk" with leakage="off", "gate", "btbt" or "both" for substrate conduction and leakage. Save results to new directories. Keep I_A.body separate from body_cut_A. Use paths.csv to check the cut against all terminal reactions. For the 456,370-node mesh use the CLI, not MCP or Studio. A compact CPU example is `torchtcad gaa3d --leakage both --drain 0.05 --gate 0 --fields -o device`. See [scope and commands](docs/GAA3D.md).
+
+## Three-sheet inverse design
+
+For three-sheet design, use stack_gradients or stack_inverse_design over MCP. The CLI command is `torchtcad stack-design --gradients`. Use `--reference-grid control` for independent verification of an optimization. Save the selected geometry, reference geometry, software version, learned weight digest if present and both mesh sizes. Report the OFF limit, actual ON ratio and charge swing separately. A successful search alone does not establish a drive gain. Use the bulk family with leakage="both" for coupled interband and gate currents. Use Python for larger adjoint jobs. See the [design guide](docs/ADJOINT.md).

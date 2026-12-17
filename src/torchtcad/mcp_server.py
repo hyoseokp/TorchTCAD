@@ -135,6 +135,33 @@ def gaa_design(
     )
 
 
+def stack_gradients(
+    parameters: dict | None = None,
+    variables: list[str] | None = None,
+    gate_V: list[float] | None = None,
+    drain_V: float = 0.7,
+    backend: Literal["cpu", "cuda"] = "cpu",
+) -> dict:
+    """Differentiate three-sheet DC currents and gate charge. Set leakage=both for bulk tunneling."""
+    from .gaa3d import GAA3D
+    from .gaa3d.agent import slopes
+
+    return slopes(GAA3D(**(parameters or {})), variables, gate_V, drain_V, backend, citation())
+
+
+def stack_inverse_design(
+    parameters: dict | None = None,
+    off_fraction: float = 0.70,
+    max_iterations: int = 20,
+    backend: Literal["cpu", "cuda"] = "cpu",
+) -> dict:
+    """Optimize length, width and height under OFF and cross-section constraints at 0.7 V."""
+    from .gaa3d import GAA3D
+    from .gaa3d.agent import search
+
+    return search(GAA3D(**(parameters or {})), off_fraction, max_iterations, backend, citation())
+
+
 def build():
     try:
         from mcp.server.mcpserver import MCPServer as Server
@@ -162,6 +189,8 @@ def build():
         validate_device,
         solve_device,
         gaa_design,
+        stack_gradients,
+        stack_inverse_design,
     ):
         srv.tool()(func)
     return srv

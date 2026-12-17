@@ -237,6 +237,18 @@ class GAA3D:
     def mesh(self, *, max_nodes=2_000_000):
         return self.device().mesh(max_nodes=max_nodes)
 
+    def gradients(self, gate_V=(0.0, 0.7), drain_V=0.70, **options):
+        """Differentiate accepted DC terminal currents and charges at fixed bias."""
+        from .design import gradients
+
+        return gradients(self, gate_V, drain_V, **options)
+
+    def inverse_design(self, **options):
+        """Run the constrained three-variable adjoint demo at Vd=0.7 V."""
+        from .design import inverse_design
+
+        return inverse_design(self, **options)
+
     def solve(
         self,
         gate_V=(0.0,),

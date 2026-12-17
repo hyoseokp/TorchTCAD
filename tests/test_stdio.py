@@ -32,6 +32,8 @@ async def _check():
                 "validate_device",
                 "solve_device",
                 "gaa_design",
+                "stack_gradients",
+                "stack_inverse_design",
             }
 
             async def get(tool, **kwargs):
@@ -48,9 +50,7 @@ async def _check():
             assert r["ok"] and len(r["points"]) == len(r["ac"]) == 5
             assert (await get("check"))["ok"]
             result = await get("moscap")
-            assert len(result["points"]) == 33 and result["citation"] == await get(
-                "citation"
-            )
+            assert len(result["points"]) == 33 and result["citation"] == await get("citation")
 
 
 def test_roundtrip():

@@ -27,6 +27,10 @@ def terminal_gradient(sim, terminal, perturbations, kind="current"):
     The denominator is the full step, in the same units as the parameter.
     The design path must preserve the discrete topology.
     """
+    if getattr(sim, "_is_gaa3d", False):
+        from .gaa3d.adjoint import terminal_jacobian
+
+        return terminal_jacobian(sim, [(kind, terminal)], perturbations)[0]
     t = sim.op
     if not sim.state:
         raise ValueError("Need a converged DC solution")
@@ -148,12 +152,14 @@ def terminal_gradient(sim, terminal, perturbations, kind="current"):
 
 def perturb(builder, x, steps):
     """Prepare fixed-connectivity material derivatives for repeated objectives."""
+    from .gaa3d.device import is_stack
+
     out = {}
     for key, h in steps.items():
         v = x[key]
         ops = []
         for z in (v - h, v + h):
             dev = builder(**{**x, key: z})
-            ops.append(Transport(dev, dev.mesh()))
+            ops.append(dev if is_stack(dev) else Transport(dev, dev.mesh()))
         out[key] = (ops[0], ops[1], 2 * h)
     return out

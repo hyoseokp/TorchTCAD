@@ -365,6 +365,95 @@ function section(title, icoName, body, open = true) {
     '</details>'
   )
 }
+const families = {
+  single: 'Single sheet',
+  bulk: 'Three sheets · bulk + leakage',
+  isolated: 'Three sheets · isolated',
+  'stackdg-anchored': 'Three sheets · StackDG anchored',
+  stackdg: 'Three sheets · StackDG',
+}
+function stackStudy(v) {
+  const learned = v.startsWith('stackdg')
+  return {study: v, fraction: 70, maxiter: 20, length_nm:12, width_nm:15, height_nm:5,
+          screen: learned ? 'coarse' : 'tiny', reference: learned ? 'intermediate' : 'coarse'}
+}
+function stackEditor(q) {
+  const learned = q.study.startsWith('stackdg')
+  const grids = {tiny:'Preview · 4,020', coarse:'Coarse · 8,759'}
+  const refs = {intermediate:'Mid · 18,775', control:'Control · 36,987'}
+  const choices = q.screen === 'tiny' ? {coarse:grids.coarse, ...refs} : refs
+  return section('Starting shape','cube',
+     group(inp('length_nm',q.length_nm)+inp('width_nm',q.width_nm)+inp('height_nm',q.height_nm)) +
+     kv('Length','10.75 – 13.25 nm')+kv('Sheet width','13.25 – 16.75 nm')+kv('Thickness','4.5 – 5.5 nm')) +
+   section('Maximize ON current','target',
+     group(inp('fraction',q.fraction,'OFF budget')+inp('maxiter',q.maxiter)) +
+     kv('Vd','0.70 V') + kv('Vg · OFF / ON','0 / 0.70 V') +
+     '<p class="hint">OFF drain current as a percentage of the starting value. Combined silicon cross-section cannot increase.</p>') +
+   section('Independent check','grid',
+     (learned ? kv('Search',grids.coarse) : sel('screen','Search',grids,q.screen)) +
+     sel('reference','Verify',choices,q.reference) +
+     '<p class="hint">The reference uses two fresh 15-point sweeps on the finer mesh. CPU verification can take several minutes.</p>')
+}
+function stackSketch(q) {
+  const {length_nm:L, width_nm:W, height_nm:H}=q
+  const u=4.6, top=42, B=W+6, T=L+24, bulk=q.study==='bulk'
+  const y=v=>25+(top-v)*u
+  const left=lo=>compact(lo,5)
+  function pane(mid, width, name, axis) {
+    const at=a=>mid+(a-width/2)*u
+    const color={si:'#077e79', hk:'#9cc4df',ox:'#e0eaf4',metal:'#294964',substrate:'#8aa4bd',sd:'#5475a2',spacer:'#abc8cf'}
+    const rect=(a,b,w,h,k)=>'<rect x="'+at(a)+'" y="'+y(b+h)+'" width="'+u*w+'" height="'+u*h+'" fill="'+color[k]+'"/>'
+    const text=(a,b,t)=>'<text x="'+a+'" y="'+b+'" font-size="12" text-anchor="middle" fill="currentColor">'+t+'</text>'
+    let s=text(mid,15,name)+rect(0,-10,width,6,'substrate')+rect(0,-4,width,4,'ox')
+    if(axis) {
+      s+=rect(0,0,width,30+H+6,'metal')
+      for(let i=0;i<3;i++){
+        const lo=15*i
+        s+=rect(0,lo,B,H+6,'hk')+rect(2.5,lo+2.5,W+1,H+1,'ox')
+        const points=[[1,0],[W-1,0],[W,1],[W,H-1],[W-1,H],[1,H],[0,H-1],[0,1]]
+        s+='<polygon points="'+points.map(([a,b])=>at(a+3)+','+y(lo+3+b)).join(' ')+'" fill="'+color.si+'"/>'
+      }
+      s+=text(mid,284,'W = '+left(W)+' nm')
+    } else {
+      s+=rect(0,0,T,H+36,'spacer')+rect(12,0,L,H+36,'metal')
+      for(const x of [0,T-8])s+=rect(x,bulk?-4:0,8,H+(bulk?40:36),'sd')
+      for(let i=0;i<3;i++){
+        const lo=15*i
+        s+=rect(12,lo,L,H+6,'hk')+rect(12,lo+2.5,L,H+1,'ox')+rect(8,lo+3,L+8,H,'si')
+      }
+      s+=text(mid,284,'L = '+left(L)+' nm')
+    }
+    return s
+  }
+  return '<div class="sheet" style="margin-top:14px"><h3>Starting cross-sections</h3>'+
+    '<svg viewBox="0 0 430 300" role="img" aria-label="Gate and transport sections of three silicon sheets" style="display:block;width:100%;max-width:480px;margin:auto">'+
+    pane(110,B,'Across the gate',true)+pane(314,T,'Source to drain',false)+'</svg>'+
+    '<p class="hint">Geometry preview · teal silicon sheets, light dielectrics and dark gate regions. The lower substrate is cropped. Thickness '+compact(H)+' nm.</p></div>'
+}
+function stackOverview() {
+  const q=app.search
+  const model=q.study==='bulk'
+    ? 'The connected body includes a PTS implant, local Hurkx generation and electron transfer through the two dielectrics.'
+    : q.study==='isolated'
+      ? 'The buried oxide isolates the substrate. The search uses direct density-gradient transport.'
+      : 'StackDG corrects the coarse equations of the isolated device. Verification disables the learned operator.'
+  const limits=[['Gate length',10.75,13.25,q.length_nm],['Sheet width',13.25,16.75,q.width_nm],['Sheet thickness',4.5,5.5,q.height_nm]]
+  const area=3*(q.width_nm*q.height_nm-2)
+  const good=limits.every(v=>v[3]>=v[1] && v[3]<=v[2]) && q.fraction>0 && q.fraction<=100 && Number.isInteger(q.maxiter) && q.maxiter>0 && q.maxiter<=35
+  $('designView').innerHTML =
+    '<div class="sheet"><div class="row designHead"><h2>Three-sheet GAA inverse design</h2>' +
+    tag(good?'Ready for search':'Check inputs',good?'good':'warn') +
+    '</div><p class="hint">'+model+'</p><div class="metricStrip">' +
+    '<div><small>OFF current budget</small><b>'+compact(q.fraction)+'%</b><small>of starting drain current</small></div>' +
+    '<div><small>Silicon area limit</small><b>'+compact(area)+' nm²</b><small>Three chamfered sheets</small></div>' +
+    '<div><small>Design variables</small><b>3</b><small>Length, width and thickness</small></div></div></div>' +
+    '<div class="designGrid"><div class="sheet"><h3>Shape bounds</h3><div class="tableBox"><table>' +
+    tableHTML(['Parameter · nm','Initial','Min','Max'],limits.map(v=>[v[0],v[3],v[1],v[2]])) +
+    '</table></div></div><div class="sheet"><h3>What happens on Optimize</h3><p class="hint">Each trial solves both bias states and differentiates the coupled 3D equations. The solver then checks OFF current, drive and charge on a finer grid. Open either result to inspect the internal fields.</p><p class="hint">First-order DC study at 300 K. The models have no process calibration.</p></div></div>' +
+    (good ? stackSketch(q) : '')
+  badge(good?'New design':'Check inputs',good?'':'warn')
+  status('Configure the starting geometry','','Direct verification · 15 bias points')
+}
 function inspector() {
   if (app.mode === 'validation') {
     validationInspector()
@@ -376,49 +465,53 @@ function inspector() {
   let content = ''
   if (app.mode === 'design') {
     const q = app.search
-    content =
-      '<section><h3 class="caption">Design study</h3><h2>GAA nanosheet</h2><p class="hint">Choose a performance target and impose a leakage limit at zero gate bias.</p></section>'
-    content += section(
-      'Constraints',
-      'target',
-      sel(
-        'objective',
-        'Goal',
-        { drive: 'Maximize drive', delay: 'Reduce ΔQ / I' },
-        q.objective || 'drive',
-      ) +
+    content = '<section><h3 class="caption">Design study</h3><select class="selectLead" name="study" aria-label="Design family">' +
+      options(offline ? {single:families.single} : families,q.study || 'single') + '</select></section>'
+    if(q.study && q.study !== 'single') {
+      content += stackEditor(q)
+    } else {
+      content += section(
+        'Constraints',
+        'target',
+        sel(
+          'objective',
+          'Goal',
+          { drive: 'Maximize drive', delay: 'Reduce ΔQ / I' },
+          q.objective || 'drive',
+        ) +
+          group(
+            inp('fraction', q.fraction) +
+              inp('maxiter', q.maxiter) +
+              (q.objective === 'delay' ? inp('minimum_drive', q.minimum_drive ?? 100) : ''),
+          ) +
+          kv('Si area', '90 nm²') +
+          kv('Length', '40 nm') +
+          kv('EOT', '1 nm'),
+      )
+      content += section(
+        'Variables',
+        'tune',
+        kv('Gate length', '14 – 24 nm') +
+          kv('Thickness', '4.8 – 7.5 nm') +
+          kv('Underlap', '±1.5 nm') +
+          kv(
+            'Gate offset',
+            q.geometry_only ? 'Fixed · −80 mV' : q.learned ? '−170 to 20 mV' : '−220 to 70 mV',
+          ) +
+          check('geometry_only', 'Geometry only', q.geometry_only),
+      )
+      content += section(
+        'Verification',
+        'grid',
         group(
-          inp('fraction', q.fraction) +
-            inp('maxiter', q.maxiter) +
-            (q.objective === 'delay' ? inp('minimum_drive', q.minimum_drive ?? 100) : ''),
+          inp('resolution', q.resolution, 'Design scale', false, q.learned) +
+            inp('fine', q.fine, 'Check scale'),
         ) +
-        kv('Si area', '90 nm²') +
-        kv('Length', '40 nm') +
-        kv('EOT', '1 nm'),
-    )
-    content += section(
-      'Variables',
-      'tune',
-      kv('Gate length', '14 – 24 nm') +
-        kv('Thickness', '4.8 – 7.5 nm') +
-        kv('Underlap', '±1.5 nm') +
-        kv(
-          'Gate offset',
-          q.geometry_only ? 'Fixed · −80 mV' : q.learned ? '−170 to 20 mV' : '−220 to 70 mV',
-        ) +
-        check('geometry_only', 'Geometry only', q.geometry_only),
-    )
-    content += section(
-      'Verification',
-      'grid',
-      group(
-        inp('resolution', q.resolution, 'Design scale', false, q.learned) +
-          inp('fine', q.fine, 'Check scale'),
-      ) +
-        check('learned', 'SPLG–TCAD search', q.learned) +
-        (q.learned ? check('balanced', 'Balance charge and current', q.balanced) : '') +
-        '<p class="hint">Both endpoints are checked with classical DD on the denser mesh.</p>',
-    )
+          check('learned', 'SPLG–TCAD search', q.learned) +
+          (q.learned ? check('balanced', 'Balance charge and current', q.balanced) : '') +
+          '<p class="hint">Both endpoints are checked with classical DD on the denser mesh.</p>',
+      )
+    }
   } else {
     content =
       '<section><h3 class="caption">Device template</h3><select aria-label="Device template" name="template" class="selectLead">' +
@@ -568,6 +661,16 @@ function parseNumbers(str) {
   return arr
 }
 function request() {
+  if(app.mode === 'design' && app.search.study && app.search.study !== 'single') {
+    const q=app.search
+    if(!(q.fraction>0 && q.fraction<=100) || !Number.isInteger(q.maxiter) || q.maxiter<1 || q.maxiter>35)
+      throw Error('Use an OFF budget in (0, 100] and from 1 to 35 iterations')
+    return {kind:'design',label:families[q.study],inverse:{
+      family:'gaa3d',variant:q.study,grid:q.screen,reference_grid:q.reference,
+      length_nm:q.length_nm,width_nm:q.width_nm,height_nm:q.height_nm,
+      maxiter:q.maxiter,leakage_fraction:q.fraction/100,backend:app.backend,
+    }}
+  }
   if (app.mode === 'design')
     return {
       kind: 'design',
@@ -822,6 +925,30 @@ function onChange(e) {
     return
   }
   if (app.mode === 'design') {
+    if(k === 'study') {
+      app.designId = null
+      if(f.value === 'single'){
+        app.design = app.designExample
+        setDesignParameters(app.design)
+      } else {
+        app.search=stackStudy(f.value)
+        app.design=null
+      }
+      inspector()
+      showDesign(app.design)
+      return
+    }
+    if(app.search.study && app.search.study !== 'single') {
+      app.search[k]=(k==='screen'||k==='reference') ? f.value : +f.value
+      if(k==='screen') {
+        if(f.value==='coarse' && app.search.reference==='coarse') app.search.reference='intermediate'
+        inspector()
+      }
+      app.designId=null
+      app.design=null
+      stackOverview()
+      return
+    }
     app.search[k] = f.type === 'checkbox' ? f.checked : k === 'objective' ? f.value : +f.value
     if (k === 'geometry_only' || k === 'objective') inspector()
     if (k === 'learned') {
@@ -1436,6 +1563,8 @@ function keyValues(p) {
 }
 function showDesign(data) {
   const pane = $('designView')
+  if(!data && app.search.study && app.search.study!=='single') return stackOverview()
+  const stack = data?.family==='gaa3d'
   if (!data) {
     pane.innerHTML = '<div class="empty">No optimization loaded.</div>'
     return
@@ -1454,6 +1583,7 @@ function showDesign(data) {
       return [name, compact(a.parameters[key]) + u, compact(b.parameters[key]) + u]
     },
   )
+  if(stack) sets.push(['Si section',compact(a.area_nm2)+' nm²',compact(b.area_nm2)+' nm²'])
   const h = data.history || []
   const samples = {
     dd: 'DD example',
@@ -1497,11 +1627,12 @@ function showDesign(data) {
     '%</b><small>of initial off-state current</small></div></div>' +
     '<p class="hint">ΔQ is the gate-charge change over the full gate sweep at fixed drain voltage. Dividing by I<sub>ON</sub> gives a static time estimate. Circuit delay also depends on loading, voltage trajectories and parasitics.</p></div>'
   pane.innerHTML =
-    '<div class="sheet"><div class="row designHead"><h2>GAA inverse design</h2>' +
+    '<div class="sheet"><div class="row designHead"><h2>' + (stack?'Three-sheet GAA':'GAA') + ' inverse design</h2>' +
     tag(data.verified ? 'Constraint met' : 'Verify candidate', data.verified ? 'good' : 'warn') +
     '<span class="flex"></span>' +
-    picks +
+    (stack ? '' : picks) +
     '</div><p class="hint">' +
+    (stack ? esc(families[data.variant]) + ' · DG transport · constrained area' :
     (data.learned
       ? data.closure === 'balanced'
         ? 'SPLG–TCAD balanced'
@@ -1509,7 +1640,7 @@ function showDesign(data) {
       : 'Classical DD') +
     ' search · ' +
     (data.geometry_only ? 'fixed gate offset · ' : '') +
-    'fixed area and total length · V<sub>D</sub> = 0.70 V · refined verification on ' +
+    'fixed area and total length') + ' · V<sub>D</sub> = 0.70 V · refined verification on ' +
     a.nodes.toLocaleString() +
     ' nodes</p>' +
     '<div class="metricStrip"><div><small>Drive current</small><b>' +
@@ -1571,12 +1702,15 @@ function showDesign(data) {
     '</table></div></div></div>' +
     insight +
     '<div class="sheet" style="margin-top:14px"><h3>Interpretation</h3><p class="hint">' +
+    (stack ? 'Both curves use direct three-sheet DC solves on the verification grid, with no learned correction. The OFF and area budgets are checked separately from drive improvement. ' +
+        (data.drive_improved ? 'The candidate improves drive.' : 'The candidate does not improve drive.') +
+        ' The model has no process calibration.</p></div>' :
     (data.objective === 'delay'
       ? 'The search minimizes ΔQ / I while retaining at least ' +
         (100 * data.minimum_drive).toFixed(1) +
         '% of the initial drive current.'
       : 'The search maximizes on-state current and requires a positive drive gain.') +
-    ' The leakage budget is checked on the finer reference with learning disabled. This is a synthetic classical silicon model at 300 K. Process feasibility requires a separate measurement study.</p></div>'
+    ' The leakage budget is checked on the finer reference with learning disabled. This is a synthetic classical silicon model at 300 K. Process feasibility requires a separate measurement study.</p></div>')
   badge(app.designId ? 'Design run' : 'Example run', app.designId ? 'good' : '')
   for (const b of pane.querySelectorAll('[data-load-study]'))
     b.onclick = () => {
@@ -1897,6 +2031,13 @@ function editDeck(obj = app.deck) {
   }
 }
 function setDesignParameters(data) {
+  if(data.family==='gaa3d'){
+    const a=data.initial.parameters
+    app.search={study:data.variant,screen:data.grid,reference:data.reference_grid,
+       length_nm:a.length_nm,width_nm:a.width_nm,height_nm:a.height_nm,
+       maxiter:data.request?.inverse?.maxiter || 20,fraction:+(data.leakage_limit*100).toFixed(6)}
+    return
+  }
   app.search = {
     fraction: +(100 * data.leakage_limit).toFixed(5),
     maxiter: data.request?.inverse?.maxiter || 18,

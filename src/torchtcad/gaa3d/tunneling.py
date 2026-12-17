@@ -16,6 +16,7 @@ from scipy.constants import hbar, m_e
 from scipy.sparse import csr_matrix
 
 from .device import GateBarrier
+from .geometry import _directions
 
 
 def skin(cells):
@@ -97,8 +98,7 @@ def interp_yz(m, p, ids, coord):
     k = np.searchsorted(Z, z, side="right").clip(1, len(Z) - 1) - 1
     yc = 0.5 * (Y[j] + Y[j + 1])
     zc = 0.5 * (Z[k] + Z[k + 1])
-    negy = (np.mod(yc, p.pitch_nm) > p.height_nm * 0.5 + p.highk_nm + p.il_nm) & (yc >= 0)
-    negz = zc < Z[-1] * 0.5
+    negy, negz = _directions(yc, zc, p)
     wy = ((y - Y[j]) / (Y[j + 1] - Y[j])).clip(0.0, 1.0)
     wz = ((z - Z[k]) / (Z[k + 1] - Z[k])).clip(0.0, 1.0)
     wy = np.where(negy, 1.0 - wy, wy)
@@ -236,7 +236,7 @@ class GateTunneling:
         self.e, self.w = quadrature(barrier.order)
         self.logNc = math.log(barrier.Nc_cm3 / 1.0e18)
         self.centre = p.extension_nm + 0.5 * p.length_nm
-        self.right = m.points[ids, 0] >= self.centre
+        self.right = m.points[ids, 0] >= self.centre - 1e-10
 
     def evaluate(self, t, z):
         idx = self.ids

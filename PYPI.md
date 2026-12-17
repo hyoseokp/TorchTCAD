@@ -46,7 +46,7 @@ This is **alpha research software**. Validate each model, contact and mesh for t
 
 ## Citation
 
-Park, Hyoseok (2026). *TorchTCAD*, version 0.3.0. [Software and citation metadata](https://github.com/hyoseokp/TorchTCAD/releases/tag/v0.3.0). Record the calculation inputs and version alongside the citation.
+Park, Hyoseok (2026). *TorchTCAD*, version 0.4.0. [Software and citation metadata](https://github.com/hyoseokp/TorchTCAD/releases/tag/v0.4.0). Record the calculation inputs and version alongside the citation.
 
 ## Four-terminal 3D GAA
 
@@ -58,4 +58,8 @@ torchtcad verify stack
 torchtcad export stack --all-points -o stack.html
 ~~~
 
-Use [the GAA3D guide](https://github.com/hyoseokp/TorchTCAD/blob/v0.3.0/docs/GAA3D.md) for parameter ranges, fields and restart commands. This family supports DC only. StackDG corrections require the separate isolated-body geometry and frozen input family.
+Use [the GAA3D guide](https://github.com/hyoseokp/TorchTCAD/blob/v0.4.0/docs/GAA3D.md) for parameter ranges, fields and restart commands. This family supports DC only. StackDG corrections require the separate isolated-body geometry and frozen input family.
+
+## Three-sheet inverse design
+
+Run `torchtcad stack-design --gradients` for OFF and ON sensitivities. Remove `--gradients` to optimize the gate length, sheet width and thickness. Add `--reference-grid control` to check the initial and final geometries on an independent grid. The [first-order DC guide](https://github.com/hyoseokp/TorchTCAD/blob/v0.4.0/docs/ADJOINT.md) explains the mesh restrictions and the optional PyTorch adapter.

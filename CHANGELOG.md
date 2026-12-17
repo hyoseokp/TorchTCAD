@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.4.0
+
+- Differentiate three-sheet DC terminal and field objectives on a fixed topology. Include the nonlocal electron barrier derivative, contact contributions, local interband generation and both DG equations.
+- Add the stack-design command, geometry continuation, independent finer-grid checks, direct re-optimization and two new MCP tools.
+- Add bulk and isolated three-sheet workflows to Studio. Export initial and optimized solutions with their fields.
+- Stabilize orientation and midplane decisions under small geometry perturbations.
+
 ## 0.3.0
 
 - Solve the GAA3D stack on CPU or CUDA with a connected or isolated silicon substrate, electron and hole DG, PTS doping, local Hurkx interband terms and direct electron tunneling.

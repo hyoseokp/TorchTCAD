@@ -22,7 +22,7 @@ python -I -m venv ".studio-env"
 if errorlevel 1 goto failed
 :environment
 set "TORCHTCAD_PYTHON=%CD%\.studio-env\Scripts\python.exe"
-if exist ".studio-env\.torchtcad-0.3.0" goto installed
+if exist ".studio-env\.torchtcad-0.4.0" goto installed
 echo First launch installs TorchTCAD into this folder.
 set "TC_EXTRAS=studio,io"
 where nvidia-smi.exe >nul 2>nul
@@ -30,7 +30,7 @@ if not errorlevel 1 set "TC_EXTRAS=studio,io,cuda12"
 if defined TORCHTCAD_CPU_ONLY set "TC_EXTRAS=studio,io"
 "%TORCHTCAD_PYTHON%" -m pip install ".[%TC_EXTRAS%]"
 if errorlevel 1 goto failed
-echo installed>".studio-env\.torchtcad-0.3.0"
+echo installed>".studio-env\.torchtcad-0.4.0"
 :installed
 if /i "%~1"=="--check" goto check
 if /i "%~1"=="--no-browser" goto server
