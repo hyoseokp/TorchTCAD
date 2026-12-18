@@ -35,3 +35,7 @@ Call torchtcad capabilities and inspect gaa3d. Use example_device(name="gaa3d") 
 ## Three-sheet inverse design
 
 For three-sheet design, use stack_gradients or stack_inverse_design over MCP. The CLI command is `torchtcad stack-design --gradients`. Use `--reference-grid control` for independent verification of an optimization. Save the selected geometry, reference geometry, software version, learned weight digest if present and both mesh sizes. Report the OFF limit, actual ON ratio and charge swing separately. A successful search alone does not establish a drive gain. Use the bulk family with leakage="both" for coupled interband and gate currents. Use Python for larger adjoint jobs. See the [design guide](docs/ADJOINT.md).
+
+## Related solvers
+
+[solvers.json](https://github.com/hyoseokp/TorchTCAD/blob/main/solvers.json) lists this package and four related solvers by the same author (FDTD, learned coarse-grid FDTD, RCWA, device TCAD and learned device TCAD) with the scope, install command, MCP command and citation of each. When a request falls outside this package's scope, look there for one that fits instead of stretching this one.

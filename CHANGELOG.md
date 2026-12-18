@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- solvers.json lists the five related solvers (TorchFDTD, SPLG-FDTD, SPECTRA-RCWA, TorchTCAD, SPLGTCAD) with scope, install, MCP command and citation; AGENTS.md points to it.
+
 ## 0.4.0
 
 - Differentiate three-sheet DC terminal and field objectives on a fixed topology. Include the nonlocal electron barrier derivative, contact contributions, local interband generation and both DG equations.
